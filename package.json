@@ -1,0 +1,9 @@
+{
+  "name": "grand-hotel-royale",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Grand Hotel Royale mobile game",
+  "scripts": {
+    "build": "echo Static game files are in docs/"
+  }
+}

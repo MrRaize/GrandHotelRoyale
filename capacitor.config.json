@@ -1,0 +1,8 @@
+{
+  "appId": "com.blitzryze.grandhotelroyale",
+  "appName": "Grand Hotel Royale",
+  "webDir": "docs",
+  "server": {
+    "androidScheme": "https"
+  }
+}

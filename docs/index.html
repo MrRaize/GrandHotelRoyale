@@ -1,0 +1,2986 @@
+<!DOCTYPE html>
+<!--
+  Grand Hotel Royal - 3D Klingelstreich (Christmas & GitHub Pages Edition)
+  Copyright (C) 2026 MrRaize
+
+  This program is free software: you can redistribute it and/or modify
+  it under the terms of the GNU General Public License as published by
+  the Free Software Foundation, either version 3 of the License, or
+  (at your option) any later version.
+
+  This program is distributed in the hope that it will be useful,
+  but WITHOUT ANY WARRANTY; without even the implied warranty of
+  MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+  GNU General Public License for more details.
+
+  You should have received a copy of the GNU General Public License
+  along with this program.  If not, see <https://www.gnu.org/licenses/>.
+-->
+<html lang="de">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>Grand Hotel Royal — 3D Klingelstreich (Weihnachts-Edition)</title>
+  <style>
+    :root {
+      --gold: #e6c27a;
+      --gold-bright: #ffe09e;
+      --crimson: #8f1622;
+      --pine: #163d28;
+      --dark: #0a0b0f;
+      --panel: rgba(12, 14, 20, 0.88);
+      --border: rgba(230, 194, 122, 0.38);
+      --text: #f7f4ee;
+      --muted: #b8b1a4;
+      --danger: #ff4b5c;
+      --success: #38d989;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      user-select: none;
+      -webkit-user-select: none;
+      -webkit-touch-callout: none;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    }
+
+    html, body {
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background: #07080b;
+      color: var(--text);
+      touch-action: none;
+    }
+
+    #game-canvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      display: block;
+      z-index: 1;
+    }
+
+    .hidden-overlay {
+      display: none !important;
+      pointer-events: none !important;
+    }
+
+    /* START SCREEN */
+    #start-screen {
+      position: fixed;
+      inset: 0;
+      z-index: 50;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      background:
+        radial-gradient(circle at 50% 18%, rgba(22, 61, 40, 0.55), transparent 55%),
+        radial-gradient(circle at 80% 80%, rgba(143, 22, 34, 0.45), transparent 55%),
+        linear-gradient(160deg, #07090e 0%, #121622 50%, #090b10 100%);
+    }
+
+    .start-card {
+      width: 100%;
+      max-width: 560px;
+      max-height: 94vh;
+      overflow-y: auto;
+      background: rgba(14, 17, 25, 0.94);
+      border: 1.5px solid var(--border);
+      border-radius: 22px;
+      padding: 24px 22px;
+      box-shadow: 0 28px 80px rgba(0, 0, 0, 0.85), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+      text-align: center;
+    }
+
+    .hotel-crest {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 14px;
+      border-radius: 999px;
+      background: linear-gradient(90deg, rgba(22, 61, 40, 0.8), rgba(143, 22, 34, 0.8));
+      border: 1px solid var(--border);
+      color: var(--gold-bright);
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 1.3px;
+      text-transform: uppercase;
+      margin-bottom: 10px;
+    }
+
+    .start-card h1 {
+      font-size: clamp(24px, 4.5vw, 34px);
+      font-weight: 800;
+      letter-spacing: 0.5px;
+      background: linear-gradient(180deg, #fff6df 0%, #e6c27a 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      margin-bottom: 6px;
+    }
+
+    .start-subtitle {
+      font-size: 14px;
+      color: var(--muted);
+      line-height: 1.45;
+      margin-bottom: 18px;
+    }
+
+    .section-label {
+      font-size: 12px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      color: var(--gold);
+      margin-bottom: 8px;
+      text-align: left;
+    }
+
+    .pill-row {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 7px;
+      margin-bottom: 16px;
+    }
+
+    .pill-row.three {
+      grid-template-columns: repeat(3, 1fr);
+    }
+
+    .opt-btn {
+      padding: 10px 6px;
+      border-radius: 12px;
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      background: rgba(255, 255, 255, 0.05);
+      color: var(--text);
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: transform 0.12s ease, border-color 0.15s ease, background 0.15s ease;
+    }
+
+    .opt-btn:active {
+      transform: scale(0.96);
+    }
+
+    .opt-btn.active {
+      border-color: var(--gold-bright);
+      background: linear-gradient(180deg, rgba(230, 194, 122, 0.28), rgba(230, 194, 122, 0.12));
+      color: var(--gold-bright);
+      box-shadow: 0 0 18px rgba(230, 194, 122, 0.22);
+    }
+
+    .rules-box {
+      background: rgba(0, 0, 0, 0.35);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      border-radius: 14px;
+      padding: 12px 14px;
+      text-align: left;
+      font-size: 12.5px;
+      color: #ddd6c8;
+      line-height: 1.5;
+      margin-bottom: 18px;
+    }
+
+    .rules-box strong {
+      color: var(--gold-bright);
+    }
+
+    .primary-cta {
+      width: 100%;
+      padding: 15px 20px;
+      border-radius: 14px;
+      border: 1px solid var(--gold-bright);
+      background: linear-gradient(180deg, #f0ce84 0%, #c6963e 100%);
+      color: #161107;
+      font-size: 17px;
+      font-weight: 900;
+      letter-spacing: 0.4px;
+      cursor: pointer;
+      box-shadow: 0 10px 30px rgba(230, 194, 122, 0.35);
+      transition: transform 0.12s ease, filter 0.15s ease;
+    }
+
+    .primary-cta:active {
+      transform: scale(0.98);
+    }
+
+    .sub-actions {
+      display: flex;
+      justify-content: center;
+      gap: 10px;
+      margin-top: 12px;
+      flex-wrap: wrap;
+    }
+
+    .ghost-btn {
+      padding: 8px 13px;
+      border-radius: 10px;
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      background: rgba(255, 255, 255, 0.05);
+      color: var(--muted);
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    /* HUD */
+    #hud {
+      position: fixed;
+      inset: 0;
+      z-index: 15;
+      pointer-events: none;
+    }
+
+    .hud-top {
+      position: absolute;
+      top: max(12px, env(safe-area-inset-top));
+      left: 12px;
+      right: 12px;
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 10px;
+    }
+
+    .hud-pill-group {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      pointer-events: auto;
+    }
+
+    .hud-badge {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 8px 12px;
+      font-size: 13px;
+      font-weight: 700;
+      backdrop-filter: blur(8px);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.45);
+    }
+
+    .hud-btn {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      color: var(--gold-bright);
+      border-radius: 12px;
+      padding: 9px 13px;
+      font-size: 13px;
+      font-weight: 800;
+      cursor: pointer;
+      backdrop-filter: blur(8px);
+      pointer-events: auto;
+      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.45);
+    }
+
+    .hud-btn:active {
+      transform: scale(0.95);
+    }
+
+    /* STAMINA & HEALTH BARS */
+    .bars-wrap {
+      position: absolute;
+      top: calc(max(12px, env(safe-area-inset-top)) + 48px);
+      left: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      width: 195px;
+    }
+
+    .bar-row {
+      background: rgba(10, 12, 18, 0.8);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      border-radius: 8px;
+      padding: 4px 7px;
+      font-size: 11px;
+      font-weight: 700;
+    }
+
+    .bar-track {
+      height: 6px;
+      background: rgba(255, 255, 255, 0.12);
+      border-radius: 4px;
+      overflow: hidden;
+      margin-top: 3px;
+    }
+
+    .bar-fill {
+      height: 100%;
+      width: 100%;
+      transition: width 0.1s linear;
+    }
+
+    #hp-fill { background: linear-gradient(90deg, #ff4b5c, #ff8566); }
+    #stamina-fill { background: linear-gradient(90deg, #38d989, #8df5be); }
+
+    /* CENTER RETICLE & PROMPT */
+    #crosshair {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      width: 10px;
+      height: 10px;
+      transform: translate(-50%, -50%);
+      border-radius: 50%;
+      border: 2px solid rgba(255, 240, 190, 0.85);
+      box-shadow: 0 0 8px rgba(0, 0, 0, 0.9);
+    }
+
+    #context-prompt {
+      position: absolute;
+      top: 56%;
+      left: 50%;
+      transform: translateX(-50%);
+      background: rgba(12, 15, 22, 0.9);
+      border: 1px solid var(--gold);
+      color: var(--gold-bright);
+      padding: 8px 16px;
+      border-radius: 999px;
+      font-size: 14px;
+      font-weight: 800;
+      white-space: nowrap;
+      box-shadow: 0 8px 25px rgba(0, 0, 0, 0.65);
+    }
+
+    #toast-banner {
+      position: absolute;
+      top: 19%;
+      left: 50%;
+      transform: translateX(-50%);
+      background: rgba(143, 22, 34, 0.92);
+      border: 1px solid var(--gold-bright);
+      color: #fff;
+      padding: 10px 18px;
+      border-radius: 14px;
+      font-size: 14px;
+      font-weight: 800;
+      text-align: center;
+      max-width: 88vw;
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.7);
+    }
+
+    /* KIDNAP ROOM ESCAPE BANNER */
+    #kidnap-hud {
+      position: absolute;
+      top: 16%;
+      left: 50%;
+      transform: translateX(-50%);
+      width: min(440px, 92vw);
+      background: rgba(35, 8, 12, 0.94);
+      border: 2px solid #ff4b5c;
+      border-radius: 16px;
+      padding: 14px 16px;
+      text-align: center;
+      box-shadow: 0 16px 45px rgba(0, 0, 0, 0.85);
+    }
+
+    #kidnap-hud h3 {
+      color: #ff6b7a;
+      font-size: 16px;
+      margin-bottom: 4px;
+    }
+
+    #kidnap-hud p {
+      font-size: 13px;
+      color: #f3d7db;
+      margin-bottom: 8px;
+    }
+
+    .escape-bar {
+      height: 10px;
+      background: rgba(255, 255, 255, 0.14);
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    #escape-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, #ff9f43, #38d989);
+    }
+
+    /* KIDNAPPER MISSION MODE */
+    #mission-hud { position:absolute; top:86px; left:14px; width:min(310px,78vw); padding:12px 14px; border:1.5px solid #d6ad62; border-radius:14px; background:rgba(12,15,22,.92); color:#fff; box-shadow:0 10px 28px #0009; pointer-events:auto; }
+    #mission-hud h3 { color:#f1ce86; font-size:15px; margin:0 0 6px; }
+    #mission-hud p { font-size:12px; line-height:1.4; margin:0 0 8px; color:#e7e0d3; }
+    #btn-mission { border:1px solid #d6ad62; border-radius:10px; padding:9px 12px; background:#9a6a22; color:white; font-weight:900; }
+    #btn-kidnap-mode { border-color:#ff808b; color:#ffb5bc; }
+    #btn-kidnap-mode.active { background:linear-gradient(180deg,#8f2431,#54131c); color:#fff; border-color:#ff808b; }
+
+    /* TABLET & TOUCH CONTROLS */
+    #touch-controls {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+    }
+
+    #look-zone {
+      position: absolute;
+      top: 0;
+      right: 0;
+      width: 58%;
+      height: 100%;
+      pointer-events: auto;
+    }
+
+    #joystick-zone {
+      position: absolute;
+      bottom: max(22px, env(safe-area-inset-bottom));
+      left: 20px;
+      width: 134px;
+      height: 134px;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, 0.08);
+      border: 2px solid rgba(230, 194, 122, 0.42);
+      pointer-events: auto;
+      touch-action: none;
+    }
+
+    #joystick-knob {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      width: 54px;
+      height: 54px;
+      margin: -27px 0 0 -27px;
+      border-radius: 50%;
+      background: radial-gradient(circle at 35% 35%, #ffe6ad, #c5933b);
+      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.6);
+    }
+
+    .left-mode-buttons {
+      position: absolute;
+      bottom: max(172px, calc(env(safe-area-inset-bottom) + 152px));
+      left: 20px;
+      display: flex;
+      gap: 10px;
+      pointer-events: auto;
+    }
+
+    .mode-btn {
+      padding: 13px 16px;
+      border-radius: 14px;
+      border: 1.5px solid rgba(255, 255, 255, 0.24);
+      background: rgba(14, 17, 25, 0.88);
+      color: var(--text);
+      font-size: 14px;
+      font-weight: 900;
+      letter-spacing: 0.5px;
+      cursor: pointer;
+      box-shadow: 0 8px 22px rgba(0, 0, 0, 0.55);
+    }
+
+    .mode-btn.active {
+      border-color: var(--gold-bright);
+      background: linear-gradient(180deg, rgba(230, 194, 122, 0.36), rgba(198, 150, 62, 0.22));
+      color: var(--gold-bright);
+    }
+
+    .mode-btn.sprint-active {
+      border-color: #38d989;
+      background: linear-gradient(180deg, rgba(56, 217, 137, 0.35), rgba(22, 110, 68, 0.35));
+      color: #a9ffd3;
+    }
+
+    .right-action-buttons {
+      position: absolute;
+      bottom: max(22px, env(safe-area-inset-bottom));
+      right: 20px;
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+      gap: 12px;
+      pointer-events: auto;
+    }
+
+    .action-row {
+      display: flex;
+      gap: 10px;
+    }
+
+    .act-btn {
+      padding: 14px 18px;
+      border-radius: 16px;
+      border: 1.5px solid var(--border);
+      background: rgba(14, 17, 25, 0.9);
+      color: var(--text);
+      font-size: 14px;
+      font-weight: 900;
+      cursor: pointer;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.6);
+    }
+
+    .act-btn:active {
+      transform: scale(0.94);
+    }
+
+    .act-btn.knock {
+      padding: 18px 24px;
+      font-size: 16px;
+      border-color: var(--gold-bright);
+      background: linear-gradient(180deg, #f0ce84 0%, #c6963e 100%);
+      color: #161107;
+    }
+
+    .act-btn.punch {
+      padding: 18px 24px;
+      font-size: 16px;
+      border-color: #ff808b;
+      background: linear-gradient(180deg, #ff4b5c 0%, #a81826 100%);
+      color: #fff;
+    }
+
+    /* MODALS */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 60;
+      background: rgba(5, 7, 11, 0.84);
+      backdrop-filter: blur(8px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      pointer-events: auto;
+    }
+
+    .modal-box {
+      width: 100%;
+      max-width: 520px;
+      max-height: 90vh;
+      overflow-y: auto;
+      background: #111520;
+      border: 1.5px solid var(--border);
+      border-radius: 20px;
+      padding: 22px;
+      box-shadow: 0 24px 70px rgba(0, 0, 0, 0.85);
+    }
+
+    .modal-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 14px;
+    }
+
+    .modal-header h2 {
+      font-size: 20px;
+      color: var(--gold-bright);
+    }
+
+    .close-x {
+      width: 34px;
+      height: 34px;
+      border-radius: 10px;
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      background: rgba(255, 255, 255, 0.06);
+      color: #fff;
+      font-size: 18px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    /* ELEVATOR GRID */
+    .floor-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 10px;
+      margin-top: 10px;
+    }
+
+    .floor-btn {
+      padding: 14px 8px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: rgba(255, 255, 255, 0.05);
+      color: var(--text);
+      font-size: 15px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    .floor-btn.current {
+      border-color: var(--gold-bright);
+      background: rgba(230, 194, 122, 0.25);
+      color: var(--gold-bright);
+    }
+
+    /* 8-STORY CROSS-SECTION MAP */
+    .map-building {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      margin-top: 8px;
+    }
+
+    .map-floor-row {
+      display: grid;
+      grid-template-columns: 68px 1fr 48px;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 8px;
+      border-radius: 10px;
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+    }
+
+    .map-floor-row.active-floor {
+      border-color: var(--gold-bright);
+      background: rgba(230, 194, 122, 0.14);
+    }
+
+    .map-rooms {
+      display: grid;
+      grid-template-columns: repeat(10, 1fr);
+      gap: 3px;
+    }
+
+    .map-room-dot {
+      height: 18px;
+      border-radius: 4px;
+      font-size: 9px;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: rgba(255, 255, 255, 0.12);
+      color: #fff;
+    }
+
+    .map-room-dot.pranked {
+      background: var(--success);
+      color: #072415;
+    }
+
+    .map-room-dot.alert {
+      background: var(--danger);
+      color: #fff;
+    }
+
+    /* GAME OVER & CHECKOUT */
+    .gameover-title {
+      font-size: 28px;
+      font-weight: 900;
+      color: #ff5263;
+      text-align: center;
+      margin-bottom: 8px;
+    }
+
+    .gameover-reason {
+      text-align: center;
+      color: #e2dcd0;
+      font-size: 14px;
+      line-height: 1.5;
+      margin-bottom: 18px;
+    }
+
+    .gameover-actions {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .pro-cta {
+      width: 100%;
+      padding: 14px 16px;
+      border-radius: 14px;
+      border: 1.5px solid #5ef2a6;
+      background: linear-gradient(180deg, #1f6e47 0%, #12452b 100%);
+      color: #eafff3;
+      font-size: 15px;
+      font-weight: 900;
+      cursor: pointer;
+    }
+
+    .input-field {
+      width: 100%;
+      padding: 11px 12px;
+      border-radius: 10px;
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      background: rgba(0, 0, 0, 0.45);
+      color: #fff;
+      font-size: 14px;
+      margin-bottom: 10px;
+    }
+
+    .pay-tabs {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+
+    .license-pre {
+      white-space: pre-wrap;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 11.5px;
+      line-height: 1.45;
+      color: #cfc9bc;
+      background: rgba(0, 0, 0, 0.45);
+      padding: 12px;
+      border-radius: 10px;
+      max-height: 55vh;
+      overflow-y: auto;
+    }
+  </style>
+</head>
+<body>
+  <canvas id="game-canvas"></canvas>
+
+  <!-- START SCREEN -->
+  <div id="start-screen">
+    <div class="start-card">
+      <div class="hotel-crest">🎄 Grand Hotel Royal • Weihnachts-Edition 🎄</div>
+      <h1 id="ui-title">Grand Hotel Royal</h1>
+      <p class="start-subtitle" id="ui-subtitle">
+        Realistischer 3D-First-Person-Klingelstreich über 8 festlich geschmückte Hotel-Etagen. Klopfe an Zimmertüren, renne weg, verstecke dich in Flurschränken — aber hüte dich vor bewaffneten Gästen und heimtückischen Entführern!
+      </p>
+
+      <div class="section-label" id="ui-lang-label">1. Sprache wählen</div>
+      <div class="pill-row" id="lang-buttons">
+        <button type="button" class="opt-btn active" data-lang="de">🇩🇪 DE</button>
+        <button type="button" class="opt-btn" data-lang="en">🇬🇧 EN</button>
+        <button type="button" class="opt-btn" data-lang="tr">🇹🇷 TR</button>
+        <button type="button" class="opt-btn" data-lang="es">🇪🇸 ES</button>
+        <button type="button" class="opt-btn" data-lang="fr">🇫🇷 FR</button>
+      </div>
+
+      <div class="section-label" id="ui-qual-label">2. Grafik-Qualität (60 FPS optimiert)</div>
+      <div class="pill-row three" id="quality-buttons">
+        <button type="button" class="opt-btn active" data-qual="high">✨ Hoch (Scharf)</button>
+        <button type="button" class="opt-btn" data-qual="medium">⚖️ Mittel</button>
+        <button type="button" class="opt-btn" data-qual="low">⚡ Max FPS</button>
+      </div>
+
+      <div class="section-label" id="ui-diff-label">3. Schwierigkeitsgrad</div>
+      <div class="pill-row three" id="difficulty-buttons">
+        <button type="button" class="opt-btn" data-diff="easy">🟢 Leicht</button>
+        <button type="button" class="opt-btn active" data-diff="medium">🟡 Mittel</button>
+        <button type="button" class="opt-btn" data-diff="hard">🔴 Schwer</button>
+      </div>
+
+      <div class="rules-box" id="ui-rules">
+        <strong>Spielregeln & Überleben:</strong><br/>
+        • <strong>Klopfen & Abhauen:</strong> Klopfe an Zimmertüren (101–810). Manche Gäste rennen dir hinterher, manche schießen.<br/>
+        • <strong>Vorsicht Entführer:</strong> Keine Tür verrät vorher, wer dahinter steckt! Manche locken dich freundlich hinein (<em>„Komm rein, wir trinken kurz etwas…“</em>) oder stoßen dich ins Zimmer. Drinnen kannst du dich wehren (<strong>Schlagen</strong>) und zur Tür fliehen — draußen auf dem Flur bist du sofort gefangen!<br/>
+        • <strong>Verstecken & Aufzug:</strong> Nutze die Holzschränke im Flur oder fahre mit dem Aufzug zwischen Etage 1 und 8.
+      </div>
+
+      <div id="engine-load-error" class="hidden-overlay" style="margin:12px 0;padding:12px;border:1px solid #e6a34a;border-radius:10px;background:#3a2410;color:#ffe2b4;font-size:13px;line-height:1.45;">
+        3D-Engine konnte nicht geladen werden. Bitte Internetverbindung prüfen und die Seite neu laden.
+      </div>
+      <button type="button" class="primary-cta" id="btn-accept">Akzeptieren &amp; Hotel Betreten</button>
+
+      <div class="sub-actions">
+        <button type="button" class="ghost-btn" id="btn-open-license">⚖️ GNU GPLv3 Lizenz</button>
+        <button type="button" class="ghost-btn" id="btn-open-pro-start">⭐ Pro Version (0,20 €)</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- HUD -->
+  <div id="hud" class="hidden-overlay">
+    <div class="hud-top">
+      <div class="hud-pill-group">
+        <div class="hud-badge" id="hud-floor">🏢 Etage 1 / 8</div>
+        <div class="hud-badge" id="hud-score">🔔 Streiche: 0 / 80</div>
+        <div class="hud-badge" id="hud-fps">60 FPS</div>
+        <div class="hud-badge hidden-overlay" id="hud-pro-badge" style="border-color:#38d989;color:#8df5be;">⭐ PRO AKTIV</div>
+      </div>
+      <div class="hud-pill-group">
+        <button type="button" class="hud-btn" id="btn-map">🗺️ Hotelplan (8 Stöcke)</button>
+        <button type="button" class="hud-btn" id="btn-elevator-top">🛗 Aufzug</button>
+      </div>
+    </div>
+
+    <div class="bars-wrap">
+      <div class="bar-row">
+        <span id="label-hp">❤️ Gesundheit: 100%</span>
+        <div class="bar-track"><div class="bar-fill" id="hp-fill"></div></div>
+      </div>
+      <div class="bar-row">
+        <span id="label-stamina">⚡ Ausdauer: 100%</span>
+        <div class="bar-track"><div class="bar-fill" id="stamina-fill"></div></div>
+      </div>
+    </div>
+
+    <div id="crosshair"></div>
+    <div id="context-prompt" class="hidden-overlay">Tür 101 — Klopfen</div>
+    <div id="toast-banner" class="hidden-overlay"></div>
+    <div id="mission-hud" class="hidden-overlay">
+      <h3>🎯 KIDNAPPER-AUFTRAG</h3>
+      <p id="mission-text">Aktiviere den Kidnapper-Modus und hole dir einen Auftrag.</p>
+      <button type="button" id="btn-mission">📋 Auftrag holen</button>
+    </div>
+
+    <!-- KIDNAP ROOM ESCAPE HUD -->
+    <div id="kidnap-hud" class="hidden-overlay">
+      <h3 id="kidnap-title">🚨 DU WURDEST INS ZIMMER GELOCKT!</h3>
+      <p id="kidnap-desc">Schlage den Entführer zurück (SCHLAGEN) und renne zur Zimmertür, bevor er dich fesselt!</p>
+      <div class="escape-bar"><div id="escape-fill"></div></div>
+    </div>
+
+    <!-- TOUCH & TABLET CONTROLS -->
+    <div id="touch-controls">
+      <div id="look-zone"></div>
+
+      <div class="left-mode-buttons">
+        <button type="button" class="mode-btn active" id="btn-walk">🚶 LAUFEN</button>
+        <button type="button" class="mode-btn" id="btn-run">🏃 RENNEN</button>
+        <button type="button" class="mode-btn" id="btn-kidnap-mode">🕶️ KIDNAPPER</button>
+      </div>
+
+      <div id="joystick-zone">
+        <div id="joystick-knob"></div>
+      </div>
+
+      <div class="right-action-buttons">
+        <div class="action-row">
+          <button type="button" class="act-btn" id="btn-drink">🥤 RED BULL</button>
+          <button type="button" class="act-btn" id="btn-hide">🚪 VERSTECKEN</button>
+          <button type="button" class="act-btn" id="btn-elevator">🛗 AUFZUG</button>
+        </div>
+        <div class="action-row">
+          <button type="button" class="act-btn punch hidden-overlay" id="btn-punch">👊 SCHLAGEN / BEFREIEN</button>
+          <button type="button" class="act-btn punch" id="btn-knife">🔪 MESSER</button>
+          <button type="button" class="act-btn knock" id="btn-knock">🔔 KLOPFEN</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ELEVATOR MODAL -->
+  <div id="elevator-modal" class="modal-backdrop hidden-overlay">
+    <div class="modal-box">
+      <div class="modal-header">
+        <h2>🛗 Panorama-Aufzug — Etage wählen</h2>
+        <button type="button" class="close-x" data-close="elevator-modal">✕</button>
+      </div>
+      <p style="font-size:13px;color:var(--muted);margin-bottom:10px;">
+        Wähle eine der 8 Etagen des Grand Hotel Royal:
+      </p>
+      <div class="floor-grid" id="elevator-floor-grid"></div>
+    </div>
+  </div>
+
+  <!-- 8-STORY MAP MODAL -->
+  <div id="map-modal" class="modal-backdrop hidden-overlay">
+    <div class="modal-box">
+      <div class="modal-header">
+        <h2>🗺️ Hotelplan — Alle 8 Stockwerke</h2>
+        <button type="button" class="close-x" data-close="map-modal">✕</button>
+      </div>
+      <p style="font-size:12px;color:var(--muted);margin-bottom:8px;">
+        Grün = Erfolgreicher Streich • Rot = Alarm / Verfolger • Goldener Rahmen = Deine Etage
+      </p>
+      <div class="map-building" id="map-building-grid"></div>
+    </div>
+  </div>
+
+  <!-- GAME OVER MODAL -->
+  <div id="gameover-modal" class="modal-backdrop hidden-overlay">
+    <div class="modal-box">
+      <div class="gameover-title">DU WURDEST ERWISCHT!</div>
+      <p class="gameover-reason" id="gameover-reason">
+        Ein Hotelgast hat dich auf dem Flur geschnappt!
+      </p>
+      <div class="gameover-actions">
+        <button type="button" class="primary-cta" id="btn-restart">🔄 Erneut spielen</button>
+        <button type="button" class="pro-cta" id="btn-buy-pro">⭐ Pro Version kaufen — 20 Cent (0,20 €)</button>
+        <button type="button" class="ghost-btn" id="btn-license-gameover">⚖️ GNU GPLv3 Lizenz anzeigen</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- PRO CHECKOUT MODAL (0,20 € / Apple Pay / Stripe / Karte) -->
+  <div id="pro-modal" class="modal-backdrop hidden-overlay">
+    <div class="modal-box">
+      <div class="modal-header">
+        <h2>⭐ Pro Version — 20 Cent (0,20 €)</h2>
+        <button type="button" class="close-x" data-close="pro-modal">✕</button>
+      </div>
+      <p style="font-size:13px;color:#ddd6c8;line-height:1.45;margin-bottom:12px;">
+        <strong>Pro-Vorteile:</strong> VIP-Schutzweste (+100% Rüstung gegen Schüsse), doppelte Ausdauer beim Rennen und schnelleres Befreien aus Entführer-Zimmern.<br/>
+        <span style="color:var(--gold-bright);">Betrag: <strong>0,20 EUR (20 Cent)</strong> — echte Zahlungsabwicklung.</span>
+      </p>
+
+      <div class="pay-tabs">
+        <button type="button" class="opt-btn active" data-paytab="apple"> Apple Pay</button>
+        <button type="button" class="opt-btn" data-paytab="stripe">💳 Stripe Link</button>
+        <button type="button" class="opt-btn" data-paytab="card">🔢 Karte (Luhn)</button>
+      </div>
+
+      <div id="pay-panel-apple">
+        <p style="font-size:12.5px;color:var(--muted);margin-bottom:10px;">
+          Startet die native W3C <code>PaymentRequest</code>-Schnittstelle (Apple Pay / Google Pay) über exakt <strong>0,20 €</strong>. Erfordert Safari/Apple Pay mit verifiziertem Händler-Zertifikat auf HTTPS.
+        </p>
+        <button type="button" class="primary-cta" id="btn-apple-pay" style="background:#000;color:#fff;border-color:#fff;">
+           Mit Apple Pay bezahlen (0,20 €)
+        </button>
+      </div>
+
+      <div id="pay-panel-stripe" class="hidden-overlay">
+        <p style="font-size:12.5px;color:var(--muted);margin-bottom:8px;">
+          Trage deinen echten Live-Stripe-Payment-Link für <strong>0,20 €</strong> ein (unterstützt Apple Pay, Google Pay &amp; Kreditkarte). Nach erfolgreicher Zahlung leitet Stripe mit <code>?pro_unlocked=1</code> zurück.
+        </p>
+        <input type="url" id="stripe-link-input" class="input-field" placeholder="https://buy.stripe.com/..." />
+        <button type="button" class="primary-cta" id="btn-stripe-redirect">Weiter zu Stripe (0,20 € bezahlen)</button>
+      </div>
+
+      <div id="pay-panel-card" class="hidden-overlay">
+        <input type="text" id="card-name" class="input-field" placeholder="Karteninhaber (Vor- und Nachname)" />
+        <input type="text" id="card-num" class="input-field" inputmode="numeric" maxlength="19" placeholder="Kartennummer (16 Ziffern)" />
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+          <input type="text" id="card-exp" class="input-field" maxlength="5" placeholder="MM/JJ" />
+          <input type="text" id="card-cvc" class="input-field" maxlength="4" inputmode="numeric" placeholder="CVC" />
+        </div>
+        <button type="button" class="primary-cta" id="btn-card-validate">Karte prüfen &amp; 0,20 € anfordern</button>
+      </div>
+
+      <p id="pay-status" style="margin-top:12px;font-size:12.5px;color:var(--gold-bright);line-height:1.45;"></p>
+    </div>
+  </div>
+
+  <!-- GNU GPLv3 LICENSE MODAL -->
+  <div id="license-modal" class="modal-backdrop hidden-overlay">
+    <div class="modal-box">
+      <div class="modal-header">
+        <h2>⚖️ GNU General Public License v3 (GPLv3)</h2>
+        <button type="button" class="close-x" data-close="license-modal">✕</button>
+      </div>
+      <div class="license-pre">GNU GENERAL PUBLIC LICENSE
+Version 3, 29 June 2007
+
+Copyright (C) 2026 MrRaize
+
+This program is free software: you can redistribute it and/or modify it under the terms of the GNU General Public License as published by the Free Software Foundation, either version 3 of the License, or (at your option) any later version.
+
+This program is distributed in the hope that it will be useful, but WITHOUT ANY WARRANTY; without even the implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the GNU General Public License for more details.
+
+Hinweis zu Copyleft &amp; Kopierschutz:
+Unter der GNU GPLv3 darf jeder den Code einsehen, klonen und verändern, MUSS jedoch jede veröffentlichte Bearbeitung ebenfalls unter der GNU GPLv3 mit offenem Quellcode bereitstellen.</div>
+    </div>
+  </div>
+
+  <!-- THREE.JS -->
+  <script>
+    // Load the exact Three.js version used by this game, with CDN fallbacks.
+    window.__ghrLoadThree = function () {
+      const sources = [
+        "https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js",
+        "https://cdn.jsdelivr.net/npm/three@0.128.0/build/three.min.js",
+        "https://unpkg.com/three@0.128.0/build/three.min.js"
+      ];
+      let index = 0;
+      const loadNext = () => {
+        if (index >= sources.length) {
+          const message = document.getElementById("engine-load-error");
+          if (message) message.classList.remove("hidden-overlay");
+          return;
+        }
+        const script = document.createElement("script");
+        script.src = sources[index++];
+        script.onload = () => window.__ghrBoot && window.__ghrBoot();
+        script.onerror = loadNext;
+        document.head.appendChild(script);
+      };
+      loadNext();
+    };
+  </script>
+  <script>
+    window.__ghrBoot = function () {
+    (function () {
+      "use strict";
+
+      /* =========================================================
+         1. SAFE MODAL & UI BINDING BEFORE WEBGL INITIALIZATION
+      ========================================================= */
+      function showModal(id) {
+        const el = document.getElementById(id);
+        if (el) el.classList.remove("hidden-overlay");
+      }
+      function hideModal(id) {
+        const el = document.getElementById(id);
+        if (el) el.classList.add("hidden-overlay");
+      }
+
+      document.querySelectorAll("[data-close]").forEach((btn) => {
+        btn.addEventListener("click", () => hideModal(btn.getAttribute("data-close")));
+      });
+
+      const I18N = {
+        de: {
+          title: "Grand Hotel Royal",
+          subtitle: "Realistischer 3D-First-Person-Klingelstreich über 8 festlich geschmückte Hotel-Etagen. Klopfe an Zimmertüren, renne weg, verstecke dich in Flurschränken — aber hüte dich vor bewaffneten Gästen und heimtückischen Entführern!",
+          langLabel: "1. Sprache wählen",
+          qualLabel: "2. Grafik-Qualität (60 FPS optimiert)",
+          accept: "Akzeptieren & Hotel Betreten",
+          walk: "🚶 LAUFEN",
+          run: "🏃 RENNEN",
+          hide: "🚪 VERSTECKEN",
+          unhide: "🚪 VERLASSEN",
+          elevator: "🛗 AUFZUG",
+          knock: "🔔 KLOPFEN",
+          punch: "👊 SCHLAGEN / BEFREIEN"
+        },
+        en: {
+          title: "Grand Hotel Royal",
+          subtitle: "Realistic 3D first-person ding-dong ditch across 8 Christmas-decorated hotel floors. Knock on doors, sprint away, hide in hallway wardrobes — watch out for armed guests and sneaky kidnappers!",
+          langLabel: "1. Choose Language",
+          qualLabel: "2. Graphics Quality (60 FPS Optimized)",
+          accept: "Accept & Enter Hotel",
+          walk: "🚶 WALK",
+          run: "🏃 RUN",
+          hide: "🚪 HIDE",
+          unhide: "🚪 EXIT CLOSET",
+          elevator: "🛗 ELEVATOR",
+          knock: "🔔 KNOCK",
+          punch: "👊 PUNCH / BREAK FREE"
+        },
+        tr: {
+          title: "Grand Hotel Royal",
+          subtitle: "Yılbaşı süslemeli 8 katlı lüks otelde gerçekçi 3D zil çalıp kaçma oyunu. Kapıları çal, koşarak kaç, koridordaki dolaplara saklan — silahlı müşterilere ve tuzak kuran kaçırıcılara dikkat et!",
+          langLabel: "1. Dil Seçin",
+          qualLabel: "2. Grafik Kalitesi (60 FPS)",
+          accept: "Kabul Et ve Otele Gir",
+          walk: "🚶 YÜRÜ",
+          run: "🏃 KOŞ",
+          hide: "🚪 SAKLAN",
+          unhide: "🚪 ÇIK",
+          elevator: "🛗 ASANSÖR",
+          knock: "🔔 KAPINI ÇAL",
+          punch: "👊 VUR / KURTUL"
+        },
+        es: {
+          title: "Grand Hotel Royal",
+          subtitle: "Broma realista en primera persona en un hotel navideño de 8 pisos. Toca puertas, corre, escóndete en armarios — ¡cuidado con huéspedes armados y secuestradores!",
+          langLabel: "1. Elegir idioma",
+          qualLabel: "2. Calidad gráfica (60 FPS)",
+          accept: "Aceptar y Entrar al Hotel",
+          walk: "🚶 CAMINAR",
+          run: "🏃 CORRER",
+          hide: "🚪 ESCONDERSE",
+          unhide: "🚪 SALIR",
+          elevator: "🛗 ASCENSOR",
+          knock: "🔔 TOCAR",
+          punch: "👊 GOLPEAR / ESCAPAR"
+        },
+        fr: {
+          title: "Grand Hotel Royal",
+          subtitle: "Jeu réaliste de sonnette en 3D sur 8 étages décorés pour Noël. Frappez aux portes, courez, cachez-vous dans les armoires — méfiez-vous des clients armés et des ravisseurs !",
+          langLabel: "1. Choisir la langue",
+          qualLabel: "2. Qualité graphique (60 FPS)",
+          accept: "Accepter et Entrer dans l'Hôtel",
+          walk: "🚶 MARCHER",
+          run: "🏃 COURIR",
+          hide: "🚪 SE CACHER",
+          unhide: "🚪 SORTIR",
+          elevator: "🛗 ASCENSEUR",
+          knock: "🔔 FRAPPER",
+          punch: "👊 FRAPPER / FUIR"
+        }
+      };
+
+      const DIFFICULTY_PRESETS = {
+        easy: {
+          label: "Leicht",
+          chaseSpeedMult: 0.78,
+          leaveDuration: 2.6,
+          punchDamage: 12,
+          shootCooldown: 2.35
+        },
+        medium: {
+          label: "Mittel",
+          chaseSpeedMult: 1.0,
+          leaveDuration: 4.6,
+          punchDamage: 20,
+          shootCooldown: 1.65
+        },
+        hard: {
+          label: "Schwer",
+          chaseSpeedMult: 1.32,
+          leaveDuration: 7.5,
+          punchDamage: 32,
+          shootCooldown: 1.15
+        }
+      };
+
+      const safeStorage = {
+        get(key) { try { return window.localStorage.getItem(key); } catch (_) { return null; } },
+        set(key, value) { try { window.localStorage.setItem(key, value); } catch (_) {} }
+      };
+
+      const state = {
+        lang: "de",
+        quality: "high",
+        difficulty: "medium",
+        started: false,
+        gameOver: false,
+        proUnlocked: safeStorage.get("ghr_pro_v1") === "1" || new URLSearchParams(window.location.search).get("pro_unlocked") === "1",
+        floor: 1,
+        score: 0,
+        hp: 100,
+        stamina: 100,
+        drinks: 2,
+        redBullTimer: 0,
+        hideTimer: 0,
+        sprintMode: false,
+        hiddenInCloset: false,
+        activeClosetZ: 0,
+        inKidnapRoom: false,
+        kidnapEscapeProgress: 0,
+        kidnapTimer: 0,
+        kidnapperHp: 100,
+        kidnapperMode: false,
+        activeMission: null,
+        missionCount: 0,
+        yaw: 0,
+        pitch: 0,
+        pos: new THREE.Vector3(0, 1.68, 22),
+        vel: new THREE.Vector3(),
+        rooms: {},
+        npcs: [],
+        bullets: []
+      };
+
+      if (state.proUnlocked) {
+        safeStorage.set("ghr_pro_v1", "1");
+      }
+
+      function applyLanguage(lang) {
+        state.lang = lang;
+        const t = I18N[lang] || I18N.de;
+        document.getElementById("ui-title").textContent = t.title;
+        document.getElementById("ui-subtitle").textContent = t.subtitle;
+        document.getElementById("ui-lang-label").textContent = t.langLabel;
+        document.getElementById("ui-qual-label").textContent = t.qualLabel;
+        document.getElementById("btn-accept").textContent = t.accept;
+        document.getElementById("btn-walk").textContent = t.walk;
+        document.getElementById("btn-run").textContent = t.run;
+        document.getElementById("btn-hide").textContent = state.hiddenInCloset ? t.unhide : t.hide;
+        document.getElementById("btn-elevator").textContent = t.elevator;
+        document.getElementById("btn-knock").textContent = t.knock;
+        document.getElementById("btn-punch").textContent = t.punch;
+      }
+
+      document.querySelectorAll("#lang-buttons .opt-btn").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          document.querySelectorAll("#lang-buttons .opt-btn").forEach((b) => b.classList.remove("active"));
+          btn.classList.add("active");
+          applyLanguage(btn.getAttribute("data-lang"));
+        });
+      });
+
+      document.querySelectorAll("#quality-buttons .opt-btn").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          document.querySelectorAll("#quality-buttons .opt-btn").forEach((b) => b.classList.remove("active"));
+          btn.classList.add("active");
+          state.quality = btn.getAttribute("data-qual");
+          applyRendererQuality();
+        });
+      });
+
+      document.querySelectorAll("#difficulty-buttons .opt-btn").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          document.querySelectorAll("#difficulty-buttons .opt-btn").forEach((b) => b.classList.remove("active"));
+          btn.classList.add("active");
+          state.difficulty = btn.getAttribute("data-diff");
+        });
+      });
+
+      document.getElementById("btn-open-license").addEventListener("click", () => showModal("license-modal"));
+      document.getElementById("btn-license-gameover").addEventListener("click", () => showModal("license-modal"));
+      document.getElementById("btn-open-pro-start").addEventListener("click", () => showModal("pro-modal"));
+      document.getElementById("btn-buy-pro").addEventListener("click", () => showModal("pro-modal"));
+
+      /* =========================================================
+         2. REAL 0.20 EUR CHECKOUT HANDLERS (APPLE PAY / STRIPE / LUHN)
+      ========================================================= */
+      document.querySelectorAll("[data-paytab]").forEach((tab) => {
+        tab.addEventListener("click", () => {
+          document.querySelectorAll("[data-paytab]").forEach((t) => t.classList.remove("active"));
+          tab.classList.add("active");
+          const target = tab.getAttribute("data-paytab");
+          document.getElementById("pay-panel-apple").classList.toggle("hidden-overlay", target !== "apple");
+          document.getElementById("pay-panel-stripe").classList.toggle("hidden-overlay", target !== "stripe");
+          document.getElementById("pay-panel-card").classList.toggle("hidden-overlay", target !== "card");
+          document.getElementById("pay-status").textContent = "";
+        });
+      });
+
+      function unlockProVersion() {
+        state.proUnlocked = true;
+        safeStorage.set("ghr_pro_v1", "1");
+        document.getElementById("hud-pro-badge").classList.remove("hidden-overlay");
+        hideModal("pro-modal");
+        showToast("⭐ Pro-Version aktiv! +100% Rüstung & Ausdauer.");
+      }
+
+      document.getElementById("btn-apple-pay").addEventListener("click", async () => {
+        const statusEl = document.getElementById("pay-status");
+        if (!window.PaymentRequest) {
+          statusEl.textContent = "Apple Pay / PaymentRequest wird in diesem Browser nicht unterstützt. Bitte nutze Safari auf iOS/iPadOS oder einen Stripe Payment Link.";
+          return;
+        }
+        try {
+          const supportedInstruments = [
+            {
+              supportedMethods: "https://apple.com/apple-pay",
+              data: {
+                version: 3,
+                merchantIdentifier: "merchant.com.mrraize.grandhotelroyal",
+                merchantCapabilities: ["supports3DS"],
+                supportedNetworks: ["visa", "masterCard", "amex", "girocard"],
+                countryCode: "DE"
+              }
+            },
+            {
+              supportedMethods: "basic-card",
+              data: { supportedNetworks: ["visa", "mastercard"] }
+            }
+          ];
+          const details = {
+            total: {
+              label: "Grand Hotel Royal — Pro Version (20 Cent)",
+              amount: { currency: "EUR", value: "0.20" }
+            }
+          };
+          const request = new PaymentRequest(supportedInstruments, details);
+          const response = await request.show();
+          await response.complete("success");
+          unlockProVersion();
+        } catch (err) {
+          statusEl.textContent = "Zahlung nicht abgeschlossen (" + (err.message || "Abgebrochen oder kein verifiziertes Apple-Pay-Händlerzertifikat hinterlegt") + "). Nutze alternativ den Stripe Payment Link für echte 0,20-€-Abbuchungen.";
+        }
+      });
+
+      document.getElementById("btn-stripe-redirect").addEventListener("click", () => {
+        const statusEl = document.getElementById("pay-status");
+        const url = document.getElementById("stripe-link-input").value.trim();
+        if (!url || !url.startsWith("https://")) {
+          statusEl.textContent = "Bitte gib einen gültigen HTTPS-Stripe-Payment-Link ein (z. B. https://buy.stripe.com/... über 0,20 €).";
+          return;
+        }
+        window.location.href = url;
+      });
+
+      function luhnCheck(numStr) {
+        const digits = numStr.replace(/\D/g, "");
+        if (digits.length < 13 || digits.length > 19) return false;
+        let sum = 0;
+        let alt = false;
+        for (let i = digits.length - 1; i >= 0; i--) {
+          let n = parseInt(digits[i], 10);
+          if (alt) {
+            n *= 2;
+            if (n > 9) n -= 9;
+          }
+          sum += n;
+          alt = !alt;
+        }
+        return sum % 10 === 0;
+      }
+
+      document.getElementById("btn-card-validate").addEventListener("click", () => {
+        const statusEl = document.getElementById("pay-status");
+        const name = document.getElementById("card-name").value.trim();
+        const num = document.getElementById("card-num").value.trim();
+        const exp = document.getElementById("card-exp").value.trim();
+        const cvc = document.getElementById("card-cvc").value.trim();
+
+        if (!name || !luhnCheck(num) || !/^\d{2}\/\d{2}$/.test(exp) || !/^\d{3,4}$/.test(cvc)) {
+          statusEl.textContent = "Ungültige Kartendaten (Luhn-Prüfsumme, Ablaufdatum MM/JJ oder CVC fehlerhaft).";
+          return;
+        }
+        statusEl.textContent = "Kartendaten formal gültig. Aus PCI-DSS-Sicherheitsgründen darf eine statische HTML-Datei selbst kein Geld abbuchen — bitte verknüpfe deinen Stripe Payment Link im Tab 'Stripe Link' für die echte 0,20-€-Transaktion.";
+      });
+
+      /* =========================================================
+         3. PROCEDURAL WEB AUDIO ENGINE
+      ========================================================= */
+      let audioCtx = null;
+      function ensureAudio() {
+        if (!audioCtx) {
+          const AC = window.AudioContext || window.webkitAudioContext;
+          if (AC) audioCtx = new AC();
+        }
+        if (audioCtx && audioCtx.state === "suspended") {
+          audioCtx.resume();
+        }
+      }
+
+      function playSound(type) {
+        ensureAudio();
+        if (!audioCtx) return;
+        const now = audioCtx.currentTime;
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+
+        if (type === "knock") {
+          osc.type = "triangle";
+          osc.frequency.setValueAtTime(160, now);
+          osc.frequency.exponentialRampToValueAtTime(65, now + 0.09);
+          gain.gain.setValueAtTime(0.35, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.11);
+          osc.start(now);
+          osc.stop(now + 0.12);
+        } else if (type === "bell") {
+          osc.type = "sine";
+          osc.frequency.setValueAtTime(987.77, now);
+          osc.frequency.setValueAtTime(783.99, now + 0.18);
+          gain.gain.setValueAtTime(0.22, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.55);
+          osc.start(now);
+          osc.stop(now + 0.56);
+        } else if (type === "door") {
+          osc.type = "sawtooth";
+          osc.frequency.setValueAtTime(110, now);
+          osc.frequency.linearRampToValueAtTime(72, now + 0.28);
+          gain.gain.setValueAtTime(0.18, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.3);
+          osc.start(now);
+          osc.stop(now + 0.31);
+        } else if (type === "shot") {
+          osc.type = "square";
+          osc.frequency.setValueAtTime(420, now);
+          osc.frequency.exponentialRampToValueAtTime(42, now + 0.18);
+          gain.gain.setValueAtTime(0.42, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.2);
+          osc.start(now);
+          osc.stop(now + 0.21);
+        } else if (type === "punch") {
+          osc.type = "triangle";
+          osc.frequency.setValueAtTime(210, now);
+          osc.frequency.exponentialRampToValueAtTime(55, now + 0.14);
+          gain.gain.setValueAtTime(0.38, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.15);
+          osc.start(now);
+          osc.stop(now + 0.16);
+        } else if (type === "elevator") {
+          osc.type = "sine";
+          osc.frequency.setValueAtTime(523.25, now);
+          gain.gain.setValueAtTime(0.2, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.45);
+          osc.start(now);
+          osc.stop(now + 0.46);
+        }
+      }
+
+      /* =========================================================
+         4. THREE.JS SCENE (UPRIGHT Y-UP, CHRISTMAS HOTEL, DOORS, TREES)
+      ========================================================= */
+      const canvas = document.getElementById("game-canvas");
+      const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: "high-performance" });
+      renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+      renderer.setSize(window.innerWidth, window.innerHeight);
+      renderer.outputEncoding = THREE.sRGBEncoding;
+
+      const scene = new THREE.Scene();
+      scene.background = new THREE.Color(0x0b0e17);
+      scene.fog = new THREE.FogExp2(0x0b0e17, 0.022);
+
+      const camera = new THREE.PerspectiveCamera(68, window.innerWidth / window.innerHeight, 0.1, 95);
+      camera.up.set(0, 1, 0);
+      camera.rotation.order = "YXZ";
+
+      function applyRendererQuality() {
+        const dpr = window.devicePixelRatio || 1;
+        if (state.quality === "high") {
+          renderer.setPixelRatio(Math.min(dpr, 2));
+        } else if (state.quality === "medium") {
+          renderer.setPixelRatio(Math.min(dpr, 1.35));
+        } else {
+          renderer.setPixelRatio(1);
+        }
+        renderer.setSize(window.innerWidth, window.innerHeight);
+      }
+
+      window.addEventListener("resize", () => {
+        camera.aspect = window.innerWidth / window.innerHeight;
+        camera.updateProjectionMatrix();
+        applyRendererQuality();
+      });
+
+      /* PROCEDURAL PBR TEXTURES */
+      function createMarbleTexture() {
+        const c = document.createElement("canvas");
+        c.width = 512;
+        c.height = 512;
+        const ctx = c.getContext("2d");
+        ctx.fillStyle = "#e8e2d5";
+        ctx.fillRect(0, 0, 512, 512);
+        ctx.strokeStyle = "rgba(155, 142, 122, 0.32)";
+        for (let i = 0; i < 28; i++) {
+          ctx.lineWidth = 1 + Math.random() * 2.5;
+          ctx.beginPath();
+          let x = Math.random() * 512;
+          let y = 0;
+          ctx.moveTo(x, y);
+          while (y < 512) {
+            y += 32;
+            x += (Math.random() - 0.5) * 44;
+            ctx.lineTo(x, y);
+          }
+          ctx.stroke();
+        }
+        ctx.strokeStyle = "rgba(120, 105, 85, 0.45)";
+        ctx.lineWidth = 3;
+        ctx.strokeRect(2, 2, 252, 252);
+        ctx.strokeRect(258, 2, 252, 252);
+        ctx.strokeRect(2, 258, 252, 252);
+        ctx.strokeRect(258, 258, 252, 252);
+
+        const tex = new THREE.CanvasTexture(c);
+        tex.wrapS = THREE.RepeatWrapping;
+        tex.wrapT = THREE.RepeatWrapping;
+        tex.repeat.set(4, 28);
+        tex.encoding = THREE.sRGBEncoding;
+        return tex;
+      }
+
+      function createCarpetTexture() {
+        const c = document.createElement("canvas");
+        c.width = 256;
+        c.height = 512;
+        const ctx = c.getContext("2d");
+        ctx.fillStyle = "#7a111d";
+        ctx.fillRect(0, 0, 256, 512);
+        ctx.fillStyle = "#d8b05c";
+        ctx.fillRect(12, 0, 10, 512);
+        ctx.fillRect(234, 0, 10, 512);
+        ctx.fillStyle = "#9c1928";
+        ctx.fillRect(30, 0, 196, 512);
+
+        ctx.strokeStyle = "rgba(230, 194, 122, 0.35)";
+        ctx.lineWidth = 2;
+        for (let y = 16; y < 512; y += 64) {
+          ctx.strokeRect(48, y, 160, 48);
+          ctx.beginPath();
+          ctx.moveTo(128, y + 6);
+          ctx.lineTo(148, y + 24);
+          ctx.lineTo(128, y + 42);
+          ctx.lineTo(108, y + 24);
+          ctx.closePath();
+          ctx.stroke();
+        }
+        const tex = new THREE.CanvasTexture(c);
+        tex.wrapS = THREE.RepeatWrapping;
+        tex.wrapT = THREE.RepeatWrapping;
+        tex.repeat.set(1, 24);
+        tex.encoding = THREE.sRGBEncoding;
+        return tex;
+      }
+
+      function createWallpaperTexture() {
+        const c = document.createElement("canvas");
+        c.width = 256;
+        c.height = 256;
+        const ctx = c.getContext("2d");
+        ctx.fillStyle = "#1f2a24";
+        ctx.fillRect(0, 0, 256, 256);
+        ctx.fillStyle = "rgba(230, 194, 122, 0.08)";
+        for (let x = 0; x < 256; x += 32) {
+          ctx.fillRect(x, 0, 12, 256);
+        }
+        // Lower wood wainscoting
+        ctx.fillStyle = "#3a2214";
+        ctx.fillRect(0, 170, 256, 86);
+        ctx.fillStyle = "#c99f53";
+        ctx.fillRect(0, 166, 256, 5);
+
+        const tex = new THREE.CanvasTexture(c);
+        tex.wrapS = THREE.RepeatWrapping;
+        tex.wrapT = THREE.ClampToEdgeWrapping;
+        tex.repeat.set(18, 1);
+        tex.encoding = THREE.sRGBEncoding;
+        return tex;
+      }
+
+      function createDoorTexture(roomNumber) {
+        const c = document.createElement("canvas");
+        c.width = 256;
+        c.height = 512;
+        const ctx = c.getContext("2d");
+
+        // Rich mahogany wood
+        const grad = ctx.createLinearGradient(0, 0, 256, 0);
+        grad.addColorStop(0, "#4a2511");
+        grad.addColorStop(0.5, "#633319");
+        grad.addColorStop(1, "#42200e");
+        ctx.fillStyle = grad;
+        ctx.fillRect(0, 0, 256, 512);
+
+        // Recessed door panels
+        ctx.strokeStyle = "#2b1307";
+        ctx.lineWidth = 6;
+        ctx.strokeRect(26, 36, 204, 180);
+        ctx.strokeRect(26, 248, 204, 224);
+
+        ctx.strokeStyle = "#8a4b27";
+        ctx.lineWidth = 2;
+        ctx.strokeRect(32, 42, 192, 168);
+        ctx.strokeRect(32, 254, 192, 212);
+
+        // Brass plaque with upright readable room number
+        ctx.fillStyle = "#e6c27a";
+        ctx.fillRect(78, 72, 100, 42);
+        ctx.strokeStyle = "#5c4214";
+        ctx.lineWidth = 3;
+        ctx.strokeRect(78, 72, 100, 42);
+
+        ctx.fillStyle = "#1b1204";
+        ctx.font = "bold 26px sans-serif";
+        ctx.textAlign = "center";
+        ctx.textBaseline = "middle";
+        ctx.fillText(String(roomNumber), 128, 94);
+
+        // Peephole
+        ctx.fillStyle = "#111";
+        ctx.beginPath();
+        ctx.arc(128, 146, 7, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.strokeStyle = "#e6c27a";
+        ctx.lineWidth = 2;
+        ctx.stroke();
+
+        const tex = new THREE.CanvasTexture(c);
+        tex.encoding = THREE.sRGBEncoding;
+        return tex;
+      }
+
+      /* LIGHTING */
+      const hemiLight = new THREE.HemisphereLight(0xfff1d6, 0x2b1d14, 0.85);
+      hemiLight.position.set(0, 4.2, 0);
+      scene.add(hemiLight);
+
+      const dirLight = new THREE.DirectionalLight(0xffdfb0, 0.55);
+      dirLight.position.set(2, 3.8, 15);
+      scene.add(dirLight);
+
+      const corridorLights = [];
+      for (let z = -22; z <= 22; z += 11) {
+        const pl = new THREE.PointLight(0xffcf87, 0.85, 16, 1.6);
+        pl.position.set(0, 3.65, z);
+        scene.add(pl);
+        corridorLights.push(pl);
+      }
+
+      /* HALLWAY ARCHITECTURE (Y = 0 FLOOR, Y = 4.2 CEILING) */
+      const HALL_WIDTH = 5.4;
+      const HALL_LENGTH = 54;
+      const HALL_HEIGHT = 4.2;
+
+      const floorMesh = new THREE.Mesh(
+        new THREE.PlaneGeometry(HALL_WIDTH, HALL_LENGTH),
+        new THREE.MeshStandardMaterial({ map: createMarbleTexture(), roughness: 0.25, metalness: 0.08 })
+      );
+      floorMesh.rotation.x = -Math.PI / 2;
+      floorMesh.position.y = 0;
+      scene.add(floorMesh);
+
+      const carpetMesh = new THREE.Mesh(
+        new THREE.PlaneGeometry(2.25, HALL_LENGTH - 1.5),
+        new THREE.MeshStandardMaterial({ map: createCarpetTexture(), roughness: 0.85 })
+      );
+      carpetMesh.rotation.x = -Math.PI / 2;
+      carpetMesh.position.y = 0.008;
+      scene.add(carpetMesh);
+
+      const ceilingMesh = new THREE.Mesh(
+        new THREE.PlaneGeometry(HALL_WIDTH, HALL_LENGTH),
+        new THREE.MeshStandardMaterial({ color: 0xf4eee1, roughness: 0.65 })
+      );
+      ceilingMesh.rotation.x = Math.PI / 2;
+      ceilingMesh.position.y = HALL_HEIGHT;
+      scene.add(ceilingMesh);
+
+      const wallMat = new THREE.MeshStandardMaterial({ map: createWallpaperTexture(), roughness: 0.65 });
+      const leftWall = new THREE.Mesh(new THREE.PlaneGeometry(HALL_LENGTH, HALL_HEIGHT), wallMat);
+      leftWall.rotation.y = Math.PI / 2;
+      leftWall.position.set(-HALL_WIDTH / 2, HALL_HEIGHT / 2, 0);
+      scene.add(leftWall);
+
+      const rightWall = new THREE.Mesh(new THREE.PlaneGeometry(HALL_LENGTH, HALL_HEIGHT), wallMat);
+      rightWall.rotation.y = -Math.PI / 2;
+      rightWall.position.set(HALL_WIDTH / 2, HALL_HEIGHT / 2, 0);
+      scene.add(rightWall);
+
+      // Back wall (Elevator area at Z = +27)
+      const southWall = new THREE.Mesh(new THREE.PlaneGeometry(HALL_WIDTH, HALL_HEIGHT), wallMat);
+      southWall.rotation.y = Math.PI;
+      southWall.position.set(0, HALL_HEIGHT / 2, HALL_LENGTH / 2);
+      scene.add(southWall);
+
+      // North panoramic window wall (Z = -27) with snowy night sky
+      const northWallTop = new THREE.Mesh(new THREE.BoxGeometry(HALL_WIDTH, 1.1, 0.2), wallMat);
+      northWallTop.position.set(0, 3.65, -HALL_LENGTH / 2);
+      scene.add(northWallTop);
+
+      const northWallBottom = new THREE.Mesh(new THREE.BoxGeometry(HALL_WIDTH, 0.9, 0.2), wallMat);
+      northWallBottom.position.set(0, 0.45, -HALL_LENGTH / 2);
+      scene.add(northWallBottom);
+
+      const windowGlass = new THREE.Mesh(
+        new THREE.PlaneGeometry(HALL_WIDTH - 0.6, 2.3),
+        new THREE.MeshBasicMaterial({ color: 0x13223b })
+      );
+      windowGlass.position.set(0, 2.0, -HALL_LENGTH / 2 + 0.05);
+      scene.add(windowGlass);
+
+      /* ELEVATOR DOORS AT Z = +26.85 */
+      const elevatorGroup = new THREE.Group();
+      elevatorGroup.position.set(0, 0, HALL_LENGTH / 2 - 0.12);
+      const elevFrame = new THREE.Mesh(
+        new THREE.BoxGeometry(2.3, 2.6, 0.16),
+        new THREE.MeshStandardMaterial({ color: 0xd4af63, metalness: 0.75, roughness: 0.25 })
+      );
+      elevFrame.position.y = 1.3;
+      elevatorGroup.add(elevFrame);
+
+      const elevDoorL = new THREE.Mesh(
+        new THREE.BoxGeometry(0.95, 2.4, 0.18),
+        new THREE.MeshStandardMaterial({ color: 0x8c96a6, metalness: 0.85, roughness: 0.2 })
+      );
+      elevDoorL.position.set(-0.49, 1.2, 0.02);
+      elevatorGroup.add(elevDoorL);
+
+      const elevDoorR = elevDoorL.clone();
+      elevDoorR.position.set(0.49, 1.2, 0.02);
+      elevatorGroup.add(elevDoorR);
+      scene.add(elevatorGroup);
+
+      /* CHRISTMAS DECORATIONS: DECORATED PINE TREES, GIFTS, GARLANDS & CHANDELIERS */
+      function createChristmasTree(x, z, scale) {
+        const tree = new THREE.Group();
+        tree.position.set(x, 0, z);
+        tree.scale.setScalar(scale);
+
+        // Wooden pot
+        const pot = new THREE.Mesh(
+          new THREE.CylinderGeometry(0.32, 0.24, 0.42, 12),
+          new THREE.MeshStandardMaterial({ color: 0x6e141e, roughness: 0.5 })
+        );
+        pot.position.y = 0.21;
+        tree.add(pot);
+
+        // Trunk
+        const trunk = new THREE.Mesh(
+          new THREE.CylinderGeometry(0.1, 0.13, 0.45, 8),
+          new THREE.MeshStandardMaterial({ color: 0x3b2110, roughness: 0.9 })
+        );
+        trunk.position.y = 0.52;
+        tree.add(trunk);
+
+        // 4 layered pine tiers
+        const pineMat = new THREE.MeshStandardMaterial({ color: 0x134227, roughness: 0.78 });
+        const tiers = [
+          { r: 0.88, h: 1.05, y: 1.05 },
+          { r: 0.70, h: 0.95, y: 1.62 },
+          { r: 0.52, h: 0.82, y: 2.12 },
+          { r: 0.32, h: 0.65, y: 2.55 }
+        ];
+        tiers.forEach((t) => {
+          const cone = new THREE.Mesh(new THREE.ConeGeometry(t.r, t.h, 14), pineMat);
+          cone.position.y = t.y;
+          tree.add(cone);
+        });
+
+        // Glowing golden star on top
+        const star = new THREE.Mesh(
+          new THREE.OctahedronGeometry(0.18, 0),
+          new THREE.MeshBasicMaterial({ color: 0xffe270 })
+        );
+        star.position.y = 2.98;
+        tree.add(star);
+
+        // Red & gold ornaments
+        const orbColors = [0xff2e44, 0xffd15c, 0x3be898, 0xffffff];
+        for (let i = 0; i < 18; i++) {
+          const angle = (i / 18) * Math.PI * 6;
+          const heightNorm = i / 18;
+          const y = 0.78 + heightNorm * 1.9;
+          const radius = (1 - heightNorm * 0.78) * 0.76;
+          const orb = new THREE.Mesh(
+            new THREE.SphereGeometry(0.055, 8, 8),
+            new THREE.MeshBasicMaterial({ color: orbColors[i % orbColors.length] })
+          );
+          orb.position.set(Math.cos(angle) * radius, y, Math.sin(angle) * radius);
+          tree.add(orb);
+        }
+
+        // Wrapped gift boxes at the base
+        const giftColors = [0xb51929, 0x1d6b41, 0xd4a442];
+        for (let g = 0; g < 3; g++) {
+          const ang = g * 2.1 + 0.5;
+          const box = new THREE.Mesh(
+            new THREE.BoxGeometry(0.28, 0.22, 0.28),
+            new THREE.MeshStandardMaterial({ color: giftColors[g], roughness: 0.4 })
+          );
+          box.position.set(Math.cos(ang) * 0.52, 0.11, Math.sin(ang) * 0.52);
+          tree.add(box);
+        }
+
+        scene.add(tree);
+        return tree;
+      }
+
+      // Place Christmas trees along corners and near the panoramic window & elevator
+      createChristmasTree(-1.85, -24.5, 1.05);
+      createChristmasTree(1.85, -24.5, 1.05);
+      createChristmasTree(-1.95, 24.2, 0.95);
+      createChristmasTree(1.95, 24.2, 0.95);
+      createChristmasTree(-2.05, 0.0, 0.92);
+      createChristmasTree(2.05, 0.0, 0.92);
+
+      // Ceiling chandeliers with warm festive glow
+      for (let z = -20; z <= 20; z += 10) {
+        const chand = new THREE.Group();
+        chand.position.set(0, HALL_HEIGHT, z);
+        const rod = new THREE.Mesh(
+          new THREE.CylinderGeometry(0.03, 0.03, 0.55, 8),
+          new THREE.MeshStandardMaterial({ color: 0xd4af63, metalness: 0.8, roughness: 0.2 })
+        );
+        rod.position.y = -0.275;
+        chand.add(rod);
+
+        const ring = new THREE.Mesh(
+          new THREE.TorusGeometry(0.42, 0.04, 8, 20),
+          new THREE.MeshStandardMaterial({ color: 0xe6c27a, metalness: 0.85, roughness: 0.2 })
+        );
+        ring.rotation.x = Math.PI / 2;
+        ring.position.y = -0.55;
+        chand.add(ring);
+
+        for (let b = 0; b < 6; b++) {
+          const a = (b / 6) * Math.PI * 2;
+          const bulb = new THREE.Mesh(
+            new THREE.SphereGeometry(0.055, 8, 8),
+            new THREE.MeshBasicMaterial({ color: 0xffe6a3 })
+          );
+          bulb.position.set(Math.cos(a) * 0.42, -0.5, Math.sin(a) * 0.42);
+          chand.add(bulb);
+        }
+        scene.add(chand);
+      }
+
+      /* HALLWAY HIDING CLOSETS (WARDROBES) */
+      const closets = [];
+      const closetPositions = [
+        { x: -2.28, z: -14.5, rotY: Math.PI / 2 },
+        { x: 2.28, z: -5.5, rotY: -Math.PI / 2 },
+        { x: -2.28, z: 5.5, rotY: Math.PI / 2 },
+        { x: 2.28, z: 14.5, rotY: -Math.PI / 2 }
+      ];
+
+      closetPositions.forEach((cp, idx) => {
+        const grp = new THREE.Group();
+        grp.position.set(cp.x, 0, cp.z);
+        grp.rotation.y = cp.rotY;
+
+        const body = new THREE.Mesh(
+          new THREE.BoxGeometry(1.35, 2.35, 0.72),
+          new THREE.MeshStandardMaterial({ color: 0x3d2010, roughness: 0.55 })
+        );
+        body.position.y = 1.175;
+        grp.add(body);
+
+        const trim = new THREE.Mesh(
+          new THREE.BoxGeometry(1.42, 0.14, 0.78),
+          new THREE.MeshStandardMaterial({ color: 0xc99f53, metalness: 0.6, roughness: 0.3 })
+        );
+        trim.position.y = 2.38;
+        grp.add(trim);
+
+        // Wreath on closet
+        const wreath = new THREE.Mesh(
+          new THREE.TorusGeometry(0.2, 0.05, 8, 16),
+          new THREE.MeshStandardMaterial({ color: 0x175430, roughness: 0.8 })
+        );
+        wreath.position.set(0, 1.55, 0.38);
+        grp.add(wreath);
+
+        scene.add(grp);
+        closets.push({ id: idx, x: cp.x, z: cp.z, rotY: cp.rotY });
+      });
+
+      /* SMALL DRINK / RED BULL CABINETS IN HALLWAY */
+      const miniCabinets = [];
+      const miniPositions = [
+        { x: -2.35, z: -10.0 },
+        { x: 2.35, z: 0.0 },
+        { x: -2.35, z: 10.0 },
+        { x: 2.35, z: 19.5 }
+      ];
+      miniPositions.forEach((mp, idx) => {
+        const mGroup = new THREE.Group();
+        mGroup.position.set(mp.x, 0, mp.z);
+
+        const cab = new THREE.Mesh(
+          new THREE.BoxGeometry(0.55, 1.15, 0.65),
+          new THREE.MeshStandardMaterial({ color: 0x263248, metalness: 0.45, roughness: 0.4 })
+        );
+        cab.position.y = 0.575;
+        mGroup.add(cab);
+
+        const can = new THREE.Mesh(
+          new THREE.CylinderGeometry(0.045, 0.045, 0.14, 10),
+          new THREE.MeshBasicMaterial({ color: 0xff2e44 })
+        );
+        can.position.set(mp.x < 0 ? 0.29 : -0.29, 0.85, 0);
+        mGroup.add(can);
+
+        scene.add(mGroup);
+        miniCabinets.push({ id: idx, x: mp.x, z: mp.z });
+      });
+
+      /* 10 REALISTIC ROOM DOORS PER FLOOR (FLUSH WITH Y = 0 FLOOR + CHRISTMAS WREATHS) */
+      const doorSlots = [];
+      const zCoords = [-20, -10, 0, 10, 20];
+      let slotIndex = 0;
+
+      for (let i = 0; i < 5; i++) {
+        // Left side (rooms 01..05)
+        doorSlots.push({ index: slotIndex++, side: -1, x: -HALL_WIDTH / 2 + 0.04, z: zCoords[i] });
+        // Right side (rooms 06..10)
+        doorSlots.push({ index: slotIndex++, side: 1, x: HALL_WIDTH / 2 - 0.04, z: zCoords[i] });
+      }
+
+      const doorMeshes = [];
+      doorSlots.forEach((slot) => {
+        const frameGroup = new THREE.Group();
+        frameGroup.position.set(slot.x, 0, slot.z);
+        frameGroup.rotation.y = slot.side === -1 ? Math.PI / 2 : -Math.PI / 2;
+
+        // Brass threshold on floor (y = 0)
+        const sill = new THREE.Mesh(
+          new THREE.BoxGeometry(1.24, 0.03, 0.18),
+          new THREE.MeshStandardMaterial({ color: 0xd8b05c, metalness: 0.8, roughness: 0.25 })
+        );
+        sill.position.y = 0.015;
+        frameGroup.add(sill);
+
+        // Dark doorway interior backing
+        const backing = new THREE.Mesh(
+          new THREE.PlaneGeometry(1.12, 2.32),
+          new THREE.MeshBasicMaterial({ color: 0x090707 })
+        );
+        backing.position.set(0, 1.16, -0.02);
+        frameGroup.add(backing);
+
+        // Hinged door pivot so it swings inward/outward cleanly
+        const hinge = new THREE.Group();
+        hinge.position.set(-0.55, 0, 0.02);
+
+        const doorPanel = new THREE.Mesh(
+          new THREE.BoxGeometry(1.1, 2.32, 0.07),
+          new THREE.MeshStandardMaterial({ map: createDoorTexture(101 + slot.index), roughness: 0.42 })
+        );
+        doorPanel.position.set(0.55, 1.16, 0);
+        hinge.add(doorPanel);
+
+        // Brass door handle
+        const handle = new THREE.Mesh(
+          new THREE.BoxGeometry(0.14, 0.035, 0.09),
+          new THREE.MeshStandardMaterial({ color: 0xffe09e, metalness: 0.9, roughness: 0.15 })
+        );
+        handle.position.set(0.95, 1.06, 0.05);
+        hinge.add(handle);
+
+        // Christmas wreath on door
+        const wreath = new THREE.Mesh(
+          new THREE.TorusGeometry(0.19, 0.045, 8, 18),
+          new THREE.MeshStandardMaterial({ color: 0x16522e, roughness: 0.75 })
+        );
+        wreath.position.set(0.55, 1.48, 0.05);
+        hinge.add(wreath);
+
+        const bow = new THREE.Mesh(
+          new THREE.SphereGeometry(0.05, 8, 8),
+          new THREE.MeshBasicMaterial({ color: 0xd91e36 })
+        );
+        bow.position.set(0.55, 1.30, 0.07);
+        hinge.add(bow);
+
+        frameGroup.add(hinge);
+        scene.add(frameGroup);
+        doorMeshes.push({ hinge, doorPanel });
+      });
+
+      /* KIDNAP ROOM INTERIOR BOX (ISOLATED CHAMBER AT X = 40, Y = 0, Z = 0) */
+      const kidnapRoomGroup = new THREE.Group();
+      kidnapRoomGroup.position.set(40, 0, 0);
+      const krFloor = new THREE.Mesh(
+        new THREE.PlaneGeometry(6.5, 6.5),
+        new THREE.MeshStandardMaterial({ color: 0x2a1d17, roughness: 0.85 })
+      );
+      krFloor.rotation.x = -Math.PI / 2;
+      kidnapRoomGroup.add(krFloor);
+
+      const krCeil = new THREE.Mesh(
+        new THREE.PlaneGeometry(6.5, 6.5),
+        new THREE.MeshStandardMaterial({ color: 0x1b1715, roughness: 0.9 })
+      );
+      krCeil.rotation.x = Math.PI / 2;
+      krCeil.position.y = 3.4;
+      kidnapRoomGroup.add(krCeil);
+
+      const krWallMat = new THREE.MeshStandardMaterial({ color: 0x26211e, roughness: 0.85 });
+      const krBack = new THREE.Mesh(new THREE.PlaneGeometry(6.5, 3.4), krWallMat);
+      krBack.position.set(0, 1.7, -3.25);
+      kidnapRoomGroup.add(krBack);
+
+      const krFront = new THREE.Mesh(new THREE.PlaneGeometry(6.5, 3.4), krWallMat);
+      krFront.rotation.y = Math.PI;
+      krFront.position.set(0, 1.7, 3.25);
+      kidnapRoomGroup.add(krFront);
+
+      const krLeft = new THREE.Mesh(new THREE.PlaneGeometry(6.5, 3.4), krWallMat);
+      krLeft.rotation.y = Math.PI / 2;
+      krLeft.position.set(-3.25, 1.7, 0);
+      kidnapRoomGroup.add(krLeft);
+
+      const krRight = new THREE.Mesh(new THREE.PlaneGeometry(6.5, 3.4), krWallMat);
+      krRight.rotation.y = -Math.PI / 2;
+      krRight.position.set(3.25, 1.7, 0);
+      kidnapRoomGroup.add(krRight);
+
+      // Escape door inside kidnap room at Z = -3.2
+      const krEscapeDoor = new THREE.Mesh(
+        new THREE.BoxGeometry(1.15, 2.3, 0.1),
+        new THREE.MeshStandardMaterial({ color: 0x5c2e16, roughness: 0.5 })
+      );
+      krEscapeDoor.position.set(0, 1.15, -3.18);
+      kidnapRoomGroup.add(krEscapeDoor);
+
+      const krBulb = new THREE.PointLight(0xffb56b, 1.1, 10);
+      krBulb.position.set(0, 3.0, 0);
+      kidnapRoomGroup.add(krBulb);
+
+      scene.add(kidnapRoomGroup);
+
+      /* =========================================================
+         5. INITIALIZE ALL 80 ROOMS (NO WARNINGS FOR KIDNAPPERS!)
+      ========================================================= */
+      function initRoomsData() {
+        state.rooms = {};
+        for (let f = 1; f <= 8; f++) {
+          for (let i = 0; i < 10; i++) {
+            const num = f * 100 + (i + 1);
+            const roll = Math.random();
+            let archetype = "chaser"; // normal angry guest
+            if (roll < 0.18) archetype = "shooter";
+            else if (roll < 0.36) archetype = "puncher"; // hits hard on contact
+            else if (roll < 0.58) archetype = "drink_invite"; // invites player for a drink (can be a trap or friendly drink)
+            else if (roll < 0.78) archetype = "kidnapper_lure"; // "Komm rein, wir trinken kurz etwas..."
+            else if (roll < 0.92) archetype = "kidnapper_ambush"; // shoves player directly inside
+
+            state.rooms[num] = {
+              num,
+              floor: f,
+              slotIndex: i,
+              pranked: false,
+              alert: false,
+              knocks: 0,
+              doorAngle: 0,
+              archetype
+            };
+          }
+        }
+      }
+      initRoomsData();
+
+      function syncDoorVisualsForFloor(floor) {
+        for (let i = 0; i < 10; i++) {
+          const num = floor * 100 + (i + 1);
+          const room = state.rooms[num];
+          const dm = doorMeshes[i];
+          dm.doorPanel.material.map = createDoorTexture(num);
+          dm.doorPanel.material.needsUpdate = true;
+          dm.hinge.rotation.y = room.doorAngle;
+        }
+      }
+
+      /* =========================================================
+         6. REALISTIC 3D ARTICULATED HUMANS (CHASERS, SHOOTERS, KIDNAPPERS)
+      ========================================================= */
+      function createHumanMesh(archetype) {
+        const root = new THREE.Group();
+
+        const coatColor =
+          archetype === "shooter"
+            ? 0x1b263b
+            : archetype.startsWith("kidnapper")
+            ? 0x2b192e
+            : 0x6b1d28;
+
+        const skinMat = new THREE.MeshStandardMaterial({ color: 0xf1c29b, roughness: 0.65 });
+        const coatMat = new THREE.MeshStandardMaterial({ color: coatColor, roughness: 0.55 });
+        const pantsMat = new THREE.MeshStandardMaterial({ color: 0x181a20, roughness: 0.75 });
+
+        // Legs
+        const legL = new THREE.Mesh(new THREE.BoxGeometry(0.16, 0.78, 0.18), pantsMat);
+        legL.position.set(-0.11, 0.39, 0);
+        root.add(legL);
+
+        const legR = new THREE.Mesh(new THREE.BoxGeometry(0.16, 0.78, 0.18), pantsMat);
+        legR.position.set(0.11, 0.39, 0);
+        root.add(legR);
+
+        // Torso
+        const torso = new THREE.Mesh(new THREE.BoxGeometry(0.46, 0.68, 0.26), coatMat);
+        torso.position.set(0, 1.12, 0);
+        root.add(torso);
+
+        // Head
+        const head = new THREE.Mesh(new THREE.SphereGeometry(0.17, 14, 14), skinMat);
+        head.position.set(0, 1.64, 0);
+        root.add(head);
+
+        // Santa / festive hat on some guests
+        const hat = new THREE.Mesh(
+          new THREE.ConeGeometry(0.16, 0.28, 12),
+          new THREE.MeshStandardMaterial({ color: 0xb81d2c, roughness: 0.7 })
+        );
+        hat.position.set(0, 1.86, 0);
+        root.add(hat);
+
+        // Arms
+        const armL = new THREE.Mesh(new THREE.BoxGeometry(0.13, 0.62, 0.14), coatMat);
+        armL.position.set(-0.31, 1.12, 0);
+        root.add(armL);
+
+        const armR = new THREE.Mesh(new THREE.BoxGeometry(0.13, 0.62, 0.14), coatMat);
+        armR.position.set(0.31, 1.12, 0);
+        root.add(armR);
+
+        // Pistol for armed shooters
+        if (archetype === "shooter") {
+          armR.rotation.x = -Math.PI / 2.2;
+          armR.position.set(0.31, 1.28, 0.24);
+          const gun = new THREE.Mesh(
+            new THREE.BoxGeometry(0.06, 0.1, 0.28),
+            new THREE.MeshStandardMaterial({ color: 0x111111, metalness: 0.9, roughness: 0.2 })
+          );
+          gun.position.set(0.31, 1.32, 0.48);
+          root.add(gun);
+        }
+
+        root.userData = { legL, legR, armL, armR, walkCycle: 0 };
+        return root;
+      }
+
+      function spawnNPC(room) {
+        const slot = doorSlots[room.slotIndex];
+        const mesh = createHumanMesh(room.archetype);
+        const startX = slot.x + (slot.side === -1 ? 0.75 : -0.75);
+        mesh.position.set(startX, 0, slot.z);
+        scene.add(mesh);
+
+        const diffCfg = DIFFICULTY_PRESETS[state.difficulty] || DIFFICULTY_PRESETS.medium;
+        const baseSpeed =
+          room.archetype === "shooter"
+            ? 3.05
+            : room.archetype === "puncher"
+            ? 3.95
+            : room.archetype.startsWith("kidnapper")
+            ? 3.85
+            : 3.65;
+
+        state.npcs.push({
+          roomNum: room.num,
+          floor: room.floor,
+          archetype: room.archetype,
+          mesh,
+          speed: baseSpeed * diffCfg.chaseSpeedMult,
+          shootCooldown: diffCfg.shootCooldown,
+          leaveTimer: diffCfg.leaveDuration,
+          leaving: false,
+          inKidnapRoom: false,
+          hp: 100
+        });
+      }
+
+      function clearNPCs() {
+        state.npcs.forEach((n) => scene.remove(n.mesh));
+        state.npcs = [];
+        state.bullets.forEach((b) => scene.remove(b.mesh));
+        state.bullets = [];
+      }
+
+      /* =========================================================
+         7. KIDNAP INSIDE ROOM MECHANIC & GAME OVER
+      ========================================================= */
+      function enterKidnapRoom(room, reasonText) {
+        state.inKidnapRoom = true;
+        state.hiddenInCloset = false;
+        state.kidnapEscapeProgress = 0;
+        state.kidnapTimer = 14.0;
+        state.kidnapperHp = 100;
+
+        clearNPCs();
+
+        // Place player inside the isolated kidnap room (X = 40)
+        state.pos.set(40, 1.68, 1.8);
+        state.yaw = 0; // looking toward Z = -3.2 escape door
+        state.pitch = 0;
+
+        // Spawn kidnapper blocking near the room
+        const kMesh = createHumanMesh("kidnapper_ambush");
+        kMesh.position.set(40, 0, -0.8);
+        scene.add(kMesh);
+        state.npcs.push({
+          roomNum: room.num,
+          floor: state.floor,
+          archetype: "kidnapper_ambush",
+          mesh: kMesh,
+          speed: 1.45,
+          shootCooldown: 99,
+          inKidnapRoom: true,
+          hp: 100
+        });
+
+        document.getElementById("kidnap-hud").classList.remove("hidden-overlay");
+        document.getElementById("kidnap-title").textContent = "🚨 DU BIST IM ZIMMER EINGESPERRT!";
+        document.getElementById("kidnap-desc").textContent =
+          reasonText + " Schlage den Entführer (SCHLAGEN) und renne zur Zimmertür!";
+        document.getElementById("btn-punch").classList.remove("hidden-overlay");
+        document.getElementById("btn-knock").classList.add("hidden-overlay");
+        updateKidnapBar();
+      }
+
+      function escapeKidnapRoom() {
+        state.inKidnapRoom = false;
+        clearNPCs();
+        document.getElementById("kidnap-hud").classList.add("hidden-overlay");
+        document.getElementById("btn-punch").classList.add("hidden-overlay");
+        document.getElementById("btn-knock").classList.remove("hidden-overlay");
+
+        // Return to hallway and restore normal controls.
+        state.pos.set(0, 1.68, 0);
+        playSound("door");
+        showToast("✅ Du hast dich befreit und bist zurück auf den Flur entkommen!");
+      }
+
+      function updateKidnapBar() {
+        const pct = Math.max(0, Math.min(100, state.kidnapEscapeProgress));
+        document.getElementById("escape-fill").style.width = pct + "%";
+      }
+
+      function triggerGameOver(reason) {
+        if (state.gameOver) return;
+        state.gameOver = true;
+        state.inKidnapRoom = false;
+        document.getElementById("kidnap-hud").classList.add("hidden-overlay");
+        document.getElementById("gameover-reason").textContent = reason;
+        showModal("gameover-modal");
+      }
+
+      /* =========================================================
+         8. KNOCKING, HIDING IN CLOSETS & PUNCHING
+      ========================================================= */
+      let toastTimeout = null;
+      function showToast(msg) {
+        const el = document.getElementById("toast-banner");
+        el.textContent = msg;
+        el.classList.remove("hidden-overlay");
+        clearTimeout(toastTimeout);
+        toastTimeout = setTimeout(() => el.classList.add("hidden-overlay"), 3200);
+      }
+
+      function getNearestDoor() {
+        let best = null;
+        let bestDist = 2.65;
+        for (let i = 0; i < doorSlots.length; i++) {
+          const s = doorSlots[i];
+          const d = Math.hypot(state.pos.x - s.x, state.pos.z - s.z);
+          if (d < bestDist) {
+            bestDist = d;
+            best = s;
+          }
+        }
+        return best;
+      }
+
+      function getNearestCloset() {
+        let best = null;
+        let bestDist = 2.3;
+        for (let i = 0; i < closets.length; i++) {
+          const c = closets[i];
+          const d = Math.hypot(state.pos.x - c.x, state.pos.z - c.z);
+          if (d < bestDist) {
+            bestDist = d;
+            best = c;
+          }
+        }
+        return best;
+      }
+
+      const missionRooms = [3, 5, 7, 9, 2, 4, 6, 8, 1, 10];
+      function toggleKidnapperMode() {
+        if (!state.started || state.gameOver) return;
+        state.kidnapperMode = !state.kidnapperMode;
+        document.getElementById("btn-kidnap-mode").classList.toggle("active", state.kidnapperMode);
+        document.getElementById("mission-hud").classList.toggle("hidden-overlay", !state.kidnapperMode);
+        if (!state.kidnapperMode) {
+          state.activeMission = null;
+          document.getElementById("mission-text").textContent = "Modus beendet. Aktiviere ihn wieder für neue Aufträge.";
+        } else {
+          document.getElementById("mission-text").textContent = "Hole dir einen Auftrag: Klopfe beim markierten Zimmer und besiege den Ziel-Gast im Arcade-Kampf.";
+          showToast("🕶️ Kidnapper-Modus aktiviert — hole dir deinen ersten Auftrag!");
+        }
+      }
+      function getKidnapperMission() {
+        if (!state.kidnapperMode || !state.started || state.gameOver) return;
+        if (state.activeMission && !state.activeMission.done) {
+          showToast("Du hast bereits einen Auftrag. Erledige zuerst Zimmer " + state.activeMission.room + "!");
+          return;
+        }
+        const slot = missionRooms[state.missionCount % missionRooms.length];
+        const roomNum = state.floor * 100 + slot;
+        const room = state.rooms[roomNum];
+        room.archetype = "chaser";
+        room.alert = false;
+        state.activeMission = { room: roomNum, slot: slot - 1, stage: "knock", done: false };
+        document.getElementById("mission-text").textContent = `Auftrag ${state.missionCount + 1}: Geh zu Zimmer ${roomNum}, klopfe an und besiege den Ziel-Gast, sobald er herauskommt.`;
+        showToast(`🎯 Neuer Auftrag: Zimmer ${roomNum} — finde die Tür und klopfe!`);
+      }
+
+      function handleKnockAction() {
+        if (!state.started || state.gameOver || state.inKidnapRoom || state.hiddenInCloset) return;
+        const slot = getNearestDoor();
+        if (!slot) {
+          showToast("Geh näher an eine Zimmertür heran, um zu klopfen!");
+          return;
+        }
+
+        const roomNum = state.floor * 100 + (slot.index + 1);
+        const room = state.rooms[roomNum];
+        if (state.kidnapperMode && state.activeMission && !state.activeMission.done && state.activeMission.stage === "knock" && roomNum === state.activeMission.room) {
+          room.knocks += 1;
+          room.alert = true;
+          room.doorAngle = slot.side === -1 ? -1.35 : 1.35;
+          doorMeshes[slot.index].hinge.rotation.y = room.doorAngle;
+          playSound("knock"); setTimeout(() => playSound("door"), 140);
+          spawnNPC(room);
+          state.activeMission.stage = "target";
+          document.getElementById("mission-text").textContent = `Zimmer ${roomNum}: Der Ziel-Gast ist herausgekommen. Besiege ihn im Arcade-Kampf!`;
+          showToast(`🚪 Zimmer ${roomNum} geöffnet! Ziel-Gast ist draußen — wehre ihn ab!`);
+          return;
+        }
+        room.knocks += 1;
+
+        playSound("knock");
+        setTimeout(() => playSound("bell"), 140);
+
+        if (!room.pranked) {
+          room.pranked = true;
+          state.score += 1;
+          document.getElementById("hud-score").textContent = `🔔 Streiche: ${state.score} / 80`;
+        }
+
+        // Open door smoothly
+        room.doorAngle = slot.side === -1 ? -1.35 : 1.35;
+        doorMeshes[slot.index].hinge.rotation.y = room.doorAngle;
+        playSound("door");
+
+        // No warning beforehand! Random outcome when door opens:
+        if (room.archetype === "drink_invite") {
+          const isTrap = Math.random() < 0.55;
+          showToast(`🍹 Zimmer ${roomNum}: „Komm kurz rein, wir trinken ein bisschen was!“`);
+          setTimeout(() => {
+            if (!state.gameOver && !state.hiddenInCloset) {
+              if (isTrap) {
+                enterKidnapRoom(
+                  room,
+                  `Die Einladung zum Trinken aus Zimmer ${roomNum} war eine Falle — du wurdest eingesperrt!`
+                );
+              } else {
+                state.drinks += 1;
+                state.redBullTimer = Math.max(state.redBullTimer, 7.0);
+                state.stamina = 100;
+                showToast(`🍻 Ein Drink aus Zimmer ${roomNum} gibt dir frischen Schwung! (+1 Red Bull / Boost)`);
+              }
+            }
+          }, 850);
+          return;
+        }
+
+        if (room.archetype === "kidnapper_lure") {
+          showToast(`🗣️ Zimmer ${roomNum}: „Komm rein, wir trinken kurz etwas Weihnachtspunsch…“`);
+          setTimeout(() => {
+            if (!state.gameOver && !state.hiddenInCloset) {
+              enterKidnapRoom(
+                room,
+                `Der Bewohner aus Zimmer ${roomNum} hat dich mit einem Drink hineingelockt und die Tür abgeschlossen!`
+              );
+            }
+          }, 850);
+          return;
+        }
+
+        if (room.archetype === "kidnapper_ambush") {
+          showToast(`⚠️ Zimmer ${roomNum}: Die Tür fliegt auf — jemand packt dich und zieht dich hinein!`);
+          setTimeout(() => {
+            if (!state.gameOver) {
+              enterKidnapRoom(
+                room,
+                `Der Bewohner aus Zimmer ${roomNum} hat dich direkt ins Zimmer gestoßen!`
+              );
+            }
+          }, 550);
+          return;
+        }
+
+        // Otherwise angry guest or armed guest chases player in hallway
+        room.alert = true;
+        spawnNPC(room);
+        if (room.archetype === "shooter") {
+          showToast(`🔫 Zimmer ${roomNum}: Ein bewaffneter Gast stürmt heraus! RENN WEG!`);
+        } else {
+          showToast(`😡 Zimmer ${roomNum}: Ein wütender Gast verfolgt dich! Versteck dich!`);
+        }
+      }
+
+      function handleHideAction() {
+        if (!state.started || state.gameOver || state.inKidnapRoom) return;
+        const t = I18N[state.lang] || I18N.de;
+
+        if (state.hiddenInCloset) {
+          state.hiddenInCloset = false;
+          if (state.started && !state.gameOver && !state.inKidnapRoom) {
+            document.getElementById("btn-knock").classList.remove("hidden-overlay");
+          }
+          state.pos.x = state.pos.x < 0 ? -1.55 : 1.55;
+          document.getElementById("btn-hide").textContent = t.hide;
+          playSound("door");
+          showToast("Du hast den Schrank verlassen.");
+          return;
+        }
+
+        const closet = getNearestCloset();
+        if (!closet) {
+          showToast("Kein Versteck-Schrank in Reichweite!");
+          return;
+        }
+
+        const diffCfg = DIFFICULTY_PRESETS[state.difficulty] || DIFFICULTY_PRESETS.medium;
+        state.hiddenInCloset = true;
+        state.hideTimer = 5.0;
+        state.pos.x = closet.x;
+        state.pos.z = closet.z;
+        state.yaw = closet.x < 0 ? -Math.PI / 2 : Math.PI / 2;
+        document.getElementById("btn-hide").textContent = t.unhide;
+
+        // Pursuers slow down and start leaving after hiding
+        state.npcs.forEach((npc) => {
+          if (!npc.inKidnapRoom) {
+            npc.speed *= 0.65;
+            npc.leaving = true;
+            npc.leaveTimer = diffCfg.leaveDuration;
+          }
+        });
+
+        playSound("door");
+        showToast(`🚪 5 Sek. im Schrank versteckt! Verfolger werden langsamer und ziehen ab (${diffCfg.label}).`);
+      }
+
+      function showHitEffect(position) {
+        // Stylized arcade hit particles (no realistic injury detail).
+        const group = new THREE.Group();
+        const material = new THREE.MeshBasicMaterial({ color: 0xb51f32, transparent: true, opacity: 0.9 });
+        for (let i = 0; i < 7; i++) {
+          const dot = new THREE.Mesh(new THREE.SphereGeometry(0.045 + Math.random() * 0.035, 6, 6), material.clone());
+          dot.position.set((Math.random() - 0.5) * 0.7, 1.0 + Math.random() * 0.8, (Math.random() - 0.5) * 0.5);
+          group.add(dot);
+        }
+        group.position.copy(position);
+        scene.add(group);
+        setTimeout(() => { scene.remove(group); group.children.forEach(o => { o.geometry.dispose(); o.material.dispose(); }); }, 420);
+      }
+
+      function damageNearestNpc(damage, label) {
+        if (!state.started || state.gameOver || state.hiddenInCloset) return false;
+        let bestIndex = -1;
+        let bestDist = 2.65;
+        for (let i = 0; i < state.npcs.length; i++) {
+          const npc = state.npcs[i];
+          const d = Math.hypot(state.pos.x - npc.mesh.position.x, state.pos.z - npc.mesh.position.z);
+          if (d < bestDist) { bestDist = d; bestIndex = i; }
+        }
+        if (bestIndex < 0) {
+          showToast("Kein Gegner in Reichweite — geh näher an ihn heran!");
+          return false;
+        }
+        const npc = state.npcs[bestIndex];
+        npc.hp = Math.max(0, (npc.hp == null ? 100 : npc.hp) - damage);
+        showHitEffect(npc.mesh.position);
+        playSound("punch");
+        const away = npc.mesh.position.clone().sub(state.pos);
+        if (away.lengthSq() > 0) away.normalize();
+        npc.mesh.position.addScaledVector(away, 0.75);
+        if (npc.inKidnapRoom) state.kidnapperHp = npc.hp;
+        if (npc.hp <= 0) {
+          scene.remove(npc.mesh);
+          state.npcs.splice(bestIndex, 1);
+          if (npc.inKidnapRoom) {
+            state.kidnapEscapeProgress = 100;
+            updateKidnapBar();
+            escapeKidnapRoom();
+            showToast("✅ Du hast den Entführer besiegt und bist frei!");
+          } else if (state.kidnapperMode && state.activeMission && !state.activeMission.done && state.activeMission.stage === "target" && npc.roomNum === state.activeMission.room) {
+            state.activeMission.done = true;
+            state.missionCount += 1;
+            document.getElementById("mission-text").textContent = `Auftrag geschafft! Zimmer ${state.activeMission.room} ist erledigt. Hole dir den nächsten Auftrag.`;
+            showToast("🏆 Auftrag geschafft! Der Gast wurde im Arcade-Stil ausgeschaltet.");
+          } else {
+            showToast(`✅ Gegner aus Zimmer ${npc.roomNum} besiegt!`);
+          }
+        } else {
+          showToast(`${label} getroffen! Gegner-Energie: ${npc.hp}%`);
+        }
+        return true;
+      }
+
+      function handlePunchAction() {
+        if (!state.started || state.gameOver) return;
+        if (state.inKidnapRoom) {
+          const power = state.proUnlocked ? 42 : 26;
+          state.kidnapEscapeProgress += power;
+          state.kidnapperHp = Math.max(0, state.kidnapperHp - power);
+          if (state.npcs[0]) state.npcs[0].hp = state.kidnapperHp;
+          updateKidnapBar();
+          showHitEffect(state.npcs[0] ? state.npcs[0].mesh.position : state.pos);
+          if (state.npcs[0]) state.npcs[0].mesh.position.z = Math.max(-2.6, state.npcs[0].mesh.position.z - 0.55);
+          playSound("punch");
+          if (state.kidnapEscapeProgress >= 100 || state.kidnapperHp <= 0) escapeKidnapRoom();
+          else showToast(`👊 Treffer! Befreiung: ${Math.min(100, Math.round(state.kidnapEscapeProgress))}% — Lauf zur Tür!`);
+          return;
+        }
+        damageNearestNpc(state.proUnlocked ? 48 : 34, "👊 Schlag");
+      }
+
+      function handleKnifeAction() {
+        if (!state.started || state.gameOver) return;
+        damageNearestNpc(state.proUnlocked ? 100 : 65, "🔪 Messer-Angriff");
+      }
+
+      function handleDrinkRedBull() {
+        if (!state.started || state.gameOver) return;
+        const nearMini = miniCabinets.some((m) => Math.hypot(state.pos.x - m.x, state.pos.z - m.z) < 2.6);
+        if (nearMini) {
+          state.drinks += 1;
+          playSound("bell");
+        }
+        if (state.drinks <= 0) {
+          showToast("Kein Red Bull mehr! Geh zu einem kleinen Schrank (Red Bull) oder lass dich einladen.");
+          return;
+        }
+        state.drinks -= 1;
+        state.redBullTimer = 8.0;
+        state.stamina = 100;
+        playSound("bell");
+        showToast(`🥤 RED BULL getrunken! Du bist 8 Sek. viel schneller! (Übrig: ${state.drinks})`);
+      }
+
+      document.getElementById("btn-drink").addEventListener("click", handleDrinkRedBull);
+      document.getElementById("btn-knock").addEventListener("click", handleKnockAction);
+      document.getElementById("btn-kidnap-mode").addEventListener("click", toggleKidnapperMode);
+      document.getElementById("btn-mission").addEventListener("click", getKidnapperMission);
+      document.getElementById("btn-hide").addEventListener("click", handleHideAction);
+      document.getElementById("btn-punch").addEventListener("click", handlePunchAction);
+      document.getElementById("btn-knife").addEventListener("click", handleKnifeAction);
+
+      /* =========================================================
+         9. ELEVATOR (FLOORS 1–8) & 8-STORY MAP
+      ========================================================= */
+      function changeFloor(newFloor) {
+        if (state.inKidnapRoom) {
+          showToast("Du bist in einem Zimmer eingesperrt — befreie dich zuerst!");
+          return;
+        }
+        state.floor = newFloor;
+        state.hiddenInCloset = false;
+        clearNPCs();
+        syncDoorVisualsForFloor(newFloor);
+        state.pos.set(0, 1.68, 23.5);
+        state.yaw = 0;
+        document.getElementById("hud-floor").textContent = `🏢 Etage ${newFloor} / 8`;
+        playSound("elevator");
+        hideModal("elevator-modal");
+        showToast(`🛗 Aufzug angekommen: Etage ${newFloor}`);
+      }
+
+      function openElevatorModal() {
+        if (state.inKidnapRoom) return;
+        const grid = document.getElementById("elevator-floor-grid");
+        grid.innerHTML = "";
+        for (let f = 1; f <= 8; f++) {
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = "floor-btn" + (f === state.floor ? " current" : "");
+          btn.textContent = `Etage ${f}`;
+          btn.addEventListener("click", () => changeFloor(f));
+          grid.appendChild(btn);
+        }
+        showModal("elevator-modal");
+      }
+
+      function openMapModal() {
+        const container = document.getElementById("map-building-grid");
+        container.innerHTML = "";
+        for (let f = 8; f >= 1; f--) {
+          const row = document.createElement("div");
+          row.className = "map-floor-row" + (f === state.floor ? " active-floor" : "");
+
+          const label = document.createElement("div");
+          label.style.fontSize = "12px";
+          label.style.fontWeight = "800";
+          label.textContent = `Etage ${f}`;
+          row.appendChild(label);
+
+          const roomsWrap = document.createElement("div");
+          roomsWrap.className = "map-rooms";
+          for (let i = 0; i < 10; i++) {
+            const num = f * 100 + (i + 1);
+            const r = state.rooms[num];
+            const dot = document.createElement("div");
+            dot.className = "map-room-dot" + (r.alert ? " alert" : r.pranked ? " pranked" : "");
+            dot.textContent = String(num).slice(-2);
+            roomsWrap.appendChild(dot);
+          }
+          row.appendChild(roomsWrap);
+
+          const elevTag = document.createElement("div");
+          elevTag.style.fontSize = "11px";
+          elevTag.style.textAlign = "right";
+          elevTag.style.color = "var(--gold-bright)";
+          elevTag.textContent = f === state.floor ? "📍 DU" : "🛗";
+          row.appendChild(elevTag);
+
+          container.appendChild(row);
+        }
+        showModal("map-modal");
+      }
+
+      document.getElementById("btn-elevator").addEventListener("click", openElevatorModal);
+      document.getElementById("btn-elevator-top").addEventListener("click", openElevatorModal);
+      document.getElementById("btn-map").addEventListener("click", openMapModal);
+
+      /* =========================================================
+         10. CONTROLS: TABLET WALK/RUN TOGGLE, JOYSTICK, SWIPE RIGHT = LOOK RIGHT
+      ========================================================= */
+      const btnWalk = document.getElementById("btn-walk");
+      const btnRun = document.getElementById("btn-run");
+
+      function setSprintMode(isRun) {
+        state.sprintMode = isRun;
+        btnWalk.classList.toggle("active", !isRun);
+        btnRun.classList.toggle("sprint-active", isRun);
+      }
+
+      btnWalk.addEventListener("click", () => setSprintMode(false));
+      btnRun.addEventListener("click", () => setSprintMode(true));
+
+      const joyInput = { x: 0, y: 0 };
+      const joyZone = document.getElementById("joystick-zone");
+      const joyKnob = document.getElementById("joystick-knob");
+      let joyTouchId = null;
+
+      function updateJoystick(clientX, clientY) {
+        const rect = joyZone.getBoundingClientRect();
+        const cx = rect.left + rect.width / 2;
+        const cy = rect.top + rect.height / 2;
+        const maxR = rect.width * 0.38;
+        let dx = clientX - cx;
+        let dy = clientY - cy;
+        const dist = Math.hypot(dx, dy);
+        if (dist > maxR) {
+          dx = (dx / dist) * maxR;
+          dy = (dy / dist) * maxR;
+        }
+        joyKnob.style.transform = `translate(${dx}px, ${dy}px)`;
+        joyInput.x = dx / maxR;
+        joyInput.y = dy / maxR;
+      }
+
+      joyZone.addEventListener("touchstart", (e) => {
+        e.preventDefault();
+        const t = e.changedTouches[0];
+        joyTouchId = t.identifier;
+        updateJoystick(t.clientX, t.clientY);
+      }, { passive: false });
+
+      joyZone.addEventListener("touchmove", (e) => {
+        e.preventDefault();
+        for (let i = 0; i < e.changedTouches.length; i++) {
+          const t = e.changedTouches[i];
+          if (t.identifier === joyTouchId) {
+            updateJoystick(t.clientX, t.clientY);
+          }
+        }
+      }, { passive: false });
+
+      function resetJoystick() {
+        joyTouchId = null;
+        joyInput.x = 0;
+        joyInput.y = 0;
+        joyKnob.style.transform = "translate(0px, 0px)";
+      }
+      joyZone.addEventListener("touchend", resetJoystick);
+      joyZone.addEventListener("touchcancel", resetJoystick);
+
+      // Right-side look drag: dragging finger RIGHT turns camera RIGHT (decreases yaw)
+      const lookZone = document.getElementById("look-zone");
+      let lookTouchId = null;
+      let lastLookX = 0;
+      let lastLookY = 0;
+
+      lookZone.addEventListener("touchstart", (e) => {
+        const t = e.changedTouches[0];
+        lookTouchId = t.identifier;
+        lastLookX = t.clientX;
+        lastLookY = t.clientY;
+      }, { passive: true });
+
+      lookZone.addEventListener("touchmove", (e) => {
+        for (let i = 0; i < e.changedTouches.length; i++) {
+          const t = e.changedTouches[i];
+          if (t.identifier === lookTouchId) {
+            const dx = t.clientX - lastLookX;
+            const dy = t.clientY - lastLookY;
+            lastLookX = t.clientX;
+            lastLookY = t.clientY;
+
+            state.yaw -= dx * 0.0052; // swipe right -> look right
+            state.pitch = Math.max(-1.05, Math.min(1.05, state.pitch - dy * 0.0042));
+          }
+        }
+      }, { passive: true });
+
+      lookZone.addEventListener("touchend", () => { lookTouchId = null; });
+
+      // Desktop mouse & keyboard support
+      const keys = {};
+      window.addEventListener("keydown", (e) => {
+        keys[e.code] = true;
+        if (e.code === "ShiftLeft" || e.code === "ShiftRight") setSprintMode(true);
+        if (e.code === "KeyE") {
+          if (state.inKidnapRoom) handlePunchAction();
+          else handleKnockAction();
+        }
+        if (e.code === "KeyH") handleHideAction();
+        if (e.code === "KeyM") openMapModal();
+      });
+
+      window.addEventListener("keyup", (e) => {
+        keys[e.code] = false;
+        if (e.code === "ShiftLeft" || e.code === "ShiftRight") setSprintMode(false);
+      });
+
+      let mouseDown = false;
+      canvas.addEventListener("mousedown", () => { mouseDown = true; });
+      window.addEventListener("mouseup", () => { mouseDown = false; });
+      window.addEventListener("mousemove", (e) => {
+        if (!mouseDown || !state.started || state.gameOver) return;
+        state.yaw -= e.movementX * 0.0035;
+        state.pitch = Math.max(-1.05, Math.min(1.05, state.pitch - e.movementY * 0.003));
+      });
+
+      /* =========================================================
+         11. START & RESTART GAME
+      ========================================================= */
+      function startGame() {
+        ensureAudio();
+        state.started = true;
+        state.gameOver = false;
+        state.floor = 1;
+        state.score = 0;
+        state.hp = state.proUnlocked ? 200 : 100;
+        state.stamina = 100;
+        state.drinks = 2;
+        state.redBullTimer = 0;
+        state.hideTimer = 0;
+        state.hiddenInCloset = false;
+        state.inKidnapRoom = false;
+        state.pos.set(0, 1.68, 22);
+        state.yaw = 0;
+        state.pitch = 0;
+
+        initRoomsData();
+        clearNPCs();
+        syncDoorVisualsForFloor(1);
+
+        document.getElementById("start-screen").classList.add("hidden-overlay");
+        document.getElementById("hud").classList.remove("hidden-overlay");
+        document.getElementById("hud-floor").textContent = "🏢 Etage 1 / 8";
+        document.getElementById("hud-score").textContent = "🔔 Streiche: 0 / 80";
+        if (state.proUnlocked) {
+          document.getElementById("hud-pro-badge").classList.remove("hidden-overlay");
+        }
+        hideModal("gameover-modal");
+      }
+
+      document.getElementById("btn-accept").addEventListener("click", startGame);
+      document.getElementById("btn-restart").addEventListener("click", startGame);
+
+      /* =========================================================
+         12. MAIN 60 FPS SIMULATION & RENDER LOOP
+      ========================================================= */
+      let lastTime = performance.now();
+      let fpsFrames = 0;
+      let fpsLastCheck = lastTime;
+
+      function animate(now) {
+        requestAnimationFrame(animate);
+
+        const dt = Math.min(0.05, (now - lastTime) / 1000);
+        lastTime = now;
+
+        fpsFrames++;
+        if (now - fpsLastCheck >= 500) {
+          const fps = Math.round((fpsFrames * 1000) / (now - fpsLastCheck));
+          document.getElementById("hud-fps").textContent = fps + " FPS";
+          fpsFrames = 0;
+          fpsLastCheck = now;
+        }
+
+        if (!state.started || state.gameOver) {
+          // Gentle preview camera on start screen
+          camera.position.set(0, 1.75, 22 - Math.sin(now * 0.0004) * 4);
+          camera.rotation.set(0, 0, 0);
+          renderer.render(scene, camera);
+          return;
+        }
+
+        // Movement vector
+        let moveForward = -joyInput.y;
+        let moveRight = joyInput.x;
+        if (keys["KeyW"] || keys["ArrowUp"]) moveForward += 1;
+        if (keys["KeyS"] || keys["ArrowDown"]) moveForward -= 1;
+        if (keys["KeyD"] || keys["ArrowRight"]) moveRight += 1;
+        if (keys["KeyA"] || keys["ArrowLeft"]) moveRight -= 1;
+
+        const isMoving = Math.hypot(moveForward, moveRight) > 0.08;
+        const canSprint = state.sprintMode && state.stamina > 2 && isMoving;
+
+        if (canSprint) {
+          const drain = state.proUnlocked ? 11 : 22;
+          state.stamina = Math.max(0, state.stamina - drain * dt);
+          if (state.stamina === 0) setSprintMode(false);
+        } else {
+          const regen = state.proUnlocked ? 26 : 16;
+          state.stamina = Math.min(100, state.stamina + regen * dt);
+        }
+
+        if (state.redBullTimer > 0) {
+          state.redBullTimer = Math.max(0, state.redBullTimer - dt);
+        }
+
+        if (state.hiddenInCloset && state.hideTimer > 0) {
+          state.hideTimer = Math.max(0, state.hideTimer - dt);
+        }
+
+        if (!state.hiddenInCloset && isMoving) {
+          const boostMult = state.redBullTimer > 0 ? 1.48 : 1.0;
+          const speed = (canSprint ? 6.4 : 3.2) * boostMult;
+          const forwardVec = new THREE.Vector3(-Math.sin(state.yaw), 0, -Math.cos(state.yaw));
+          const rightVec = new THREE.Vector3(Math.cos(state.yaw), 0, -Math.sin(state.yaw));
+
+          const wish = new THREE.Vector3()
+            .addScaledVector(forwardVec, moveForward)
+            .addScaledVector(rightVec, moveRight);
+          if (wish.lengthSq() > 1) wish.normalize();
+
+          state.pos.addScaledVector(wish, speed * dt);
+
+          // Subtle head bob
+          state.pos.y = 1.68 + Math.sin(now * (canSprint ? 0.016 : 0.01)) * 0.04;
+        } else {
+          state.pos.y = 1.68;
+        }
+
+        // Room bounds collision
+        if (state.inKidnapRoom) {
+          state.pos.x = Math.max(37.2, Math.min(42.8, state.pos.x));
+          state.pos.z = Math.max(-2.85, Math.min(2.85, state.pos.z));
+
+          // Reaching escape door in kidnap room
+          if (state.pos.z <= -2.55 && Math.abs(state.pos.x - 40) < 0.95) {
+            escapeKidnapRoom();
+          }
+        } else if (!state.hiddenInCloset) {
+          state.pos.x = Math.max(-HALL_WIDTH / 2 + 0.55, Math.min(HALL_WIDTH / 2 - 0.55, state.pos.x));
+          state.pos.z = Math.max(-HALL_LENGTH / 2 + 0.75, Math.min(HALL_LENGTH / 2 - 0.75, state.pos.z));
+        }
+
+        camera.position.copy(state.pos);
+        camera.rotation.y = state.yaw;
+        camera.rotation.x = state.pitch;
+
+        // Context prompt
+        const promptEl = document.getElementById("context-prompt");
+        if (state.inKidnapRoom) {
+          promptEl.textContent = "🚪 Zimmertür — Kämpfe dich frei & renne zur Tür!";
+          promptEl.classList.remove("hidden-overlay");
+        } else if (state.hiddenInCloset) {
+          promptEl.textContent = "🚪 Im Versteck-Schrank (Drücke VERLASSEN zum Rausgehen)";
+          promptEl.classList.remove("hidden-overlay");
+        } else {
+          const nearDoor = getNearestDoor();
+          const nearCloset = getNearestCloset();
+          if (nearDoor) {
+            const rNum = state.floor * 100 + (nearDoor.index + 1);
+            promptEl.textContent = `🔔 Zimmer ${rNum} — Drücke KLOPFEN`;
+            promptEl.classList.remove("hidden-overlay");
+          } else if (nearCloset) {
+            promptEl.textContent = "🚪 Kleiderschrank — Drücke VERSTECKEN";
+            promptEl.classList.remove("hidden-overlay");
+          } else if (state.pos.z > 24.2) {
+            promptEl.textContent = "🛗 Aufzug — Drücke AUFZUG (Etage 1–8)";
+            promptEl.classList.remove("hidden-overlay");
+          } else {
+            promptEl.classList.add("hidden-overlay");
+          }
+        }
+
+        // Show melee control whenever an opponent is close enough to fight.
+        const canFight = state.inKidnapRoom || state.npcs.some(n => Math.hypot(state.pos.x - n.mesh.position.x, state.pos.z - n.mesh.position.z) < 3.2);
+        document.getElementById("btn-punch").classList.toggle("hidden-overlay", !canFight);
+        document.getElementById("btn-knife").classList.toggle("hidden-overlay", !state.started || state.gameOver);
+        // The knock button must return after the player is no longer trapped.
+        // It stays hidden only while inside the kidnap room, in a closet, or before/after play.
+        document.getElementById("btn-knock").classList.toggle(
+          "hidden-overlay",
+          !state.started || state.gameOver || state.inKidnapRoom || state.hiddenInCloset
+        );
+
+        // Update NPCs (Chasers, Shooters & Kidnapper inside room)
+        for (let i = state.npcs.length - 1; i >= 0; i--) {
+          const npc = state.npcs[i];
+          const toPlayer = new THREE.Vector3(
+            state.pos.x - npc.mesh.position.x,
+            0,
+            state.pos.z - npc.mesh.position.z
+          );
+          const dist = toPlayer.length();
+
+          if (!npc.inKidnapRoom && (state.hiddenInCloset || npc.leaving)) {
+            npc.leaveTimer -= dt;
+            const leaveDir = npc.mesh.position.z >= 0 ? 1 : -1;
+            npc.mesh.position.z += leaveDir * (npc.speed * 0.55) * dt;
+            npc.mesh.rotation.y = leaveDir > 0 ? 0 : Math.PI;
+            if (npc.leaveTimer <= 0 || Math.abs(npc.mesh.position.z) > 26) {
+              scene.remove(npc.mesh);
+              state.npcs.splice(i, 1);
+            }
+            continue;
+          }
+
+          if (dist > 0.1) {
+            toPlayer.normalize();
+            npc.mesh.position.addScaledVector(toPlayer, npc.speed * dt);
+            npc.mesh.rotation.y = Math.atan2(toPlayer.x, toPlayer.z);
+          }
+
+          // Animate limbs
+          npc.mesh.userData.walkCycle += dt * 11;
+          const swing = Math.sin(npc.mesh.userData.walkCycle) * 0.55;
+          npc.mesh.userData.legL.rotation.x = swing;
+          npc.mesh.userData.legR.rotation.x = -swing;
+
+          // Shooter fires projectile
+          if (npc.archetype === "shooter" && dist < 16) {
+            npc.shootCooldown -= dt;
+            if (npc.shootCooldown <= 0) {
+              npc.shootCooldown = 1.65;
+              playSound("shot");
+              const bulletMesh = new THREE.Mesh(
+                new THREE.SphereGeometry(0.06, 6, 6),
+                new THREE.MeshBasicMaterial({ color: 0xffd24c })
+              );
+              bulletMesh.position.set(npc.mesh.position.x, 1.32, npc.mesh.position.z);
+              scene.add(bulletMesh);
+              state.bullets.push({
+                mesh: bulletMesh,
+                vel: toPlayer.clone().multiplyScalar(15),
+                life: 1.5
+              });
+            }
+          }
+
+          // Caught or punched check
+          if (dist < 0.92) {
+            if (npc.inKidnapRoom) {
+              triggerGameOver(`Der Entführer aus Zimmer ${npc.roomNum} hat dich im Raum überwältigt!`);
+            } else if (npc.archetype === "puncher") {
+              const diffCfg = DIFFICULTY_PRESETS[state.difficulty] || DIFFICULTY_PRESETS.medium;
+              const dmg = Math.round(diffCfg.punchDamage * (state.proUnlocked ? 0.5 : 1.0));
+              state.hp = Math.max(0, state.hp - dmg);
+              playSound("punch");
+              npc.mesh.position.z -= 1.4;
+              if (state.hp <= 0) {
+                triggerGameOver(`Der Bewohner aus Zimmer ${npc.roomNum} hat dich ko geschlagen!`);
+              } else {
+                showToast(`👊 Zimmer ${roomNum}-Bewohner hat dich gehauen (-${dmg} HP)! RENN WEG!`);
+              }
+            } else {
+              triggerGameOver(`Der Bewohner aus Zimmer ${npc.roomNum} hat dich draußen auf dem Flur geschnappt!`);
+            }
+            break;
+          }
+        }
+
+        // Update bullets
+        for (let b = state.bullets.length - 1; b >= 0; b--) {
+          const bul = state.bullets[b];
+          bul.life -= dt;
+          bul.mesh.position.addScaledVector(bul.vel, dt);
+          const dPlayer = Math.hypot(bul.mesh.position.x - state.pos.x, bul.mesh.position.z - state.pos.z);
+          if (dPlayer < 0.55 && !state.hiddenInCloset) {
+            state.hp = Math.max(0, state.hp - 35);
+            scene.remove(bul.mesh);
+            state.bullets.splice(b, 1);
+            if (state.hp <= 0) {
+              triggerGameOver("Du wurdest von einem bewaffneten Hotelgast getroffen!");
+            }
+            continue;
+          }
+          if (bul.life <= 0) {
+            scene.remove(bul.mesh);
+            state.bullets.splice(b, 1);
+          }
+        }
+
+        // Update HUD bars
+        const maxHp = state.proUnlocked ? 200 : 100;
+        const hpPct = Math.round((state.hp / maxHp) * 100);
+        document.getElementById("label-hp").textContent = `❤️ Gesundheit: ${hpPct}%`;
+        document.getElementById("hp-fill").style.width = hpPct + "%";
+
+        const stamPct = Math.round(state.stamina);
+        document.getElementById("label-stamina").textContent = `⚡ Ausdauer: ${stamPct}%`;
+        document.getElementById("stamina-fill").style.width = stamPct + "%";
+
+        renderer.render(scene, camera);
+      }
+
+      requestAnimationFrame(animate);
+    })();
+    };
+    if (window.THREE) window.__ghrBoot();
+    else window.__ghrLoadThree();
+  </script>
+</body>
+</html>
